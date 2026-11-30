@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import type { NavCounts } from "@/lib/db/navCounts";
 import type { SessaoPayload } from "@/lib/auth/token";
@@ -202,20 +202,44 @@ const FRENTES = [
   { id: "dho", label: "Portal ENDO", href: "/dho" },
 ] as const;
 
-const MODULOS_SST = [
+interface ModuloFrente {
+  id: string;
+  label: string;
+  href: string;
+  modulo: string;
+  Icone: () => React.ReactElement;
+  /** Sub-itens (abas da página): quando existem o módulo vira um grupo expansível, como o Breakdown. */
+  itens?: { aba: string; label: string }[];
+}
+
+const MODULOS_SST: ModuloFrente[] = [
   { id: "sst-dashboard", label: "Dashboard", href: "/sst", modulo: "sst.dashboard", Icone: IconeBreakdown },
   { id: "sst-epi", label: "Gestão de EPI", href: "/sst/epi", modulo: "sst.epi", Icone: IconeEpi },
-  { id: "sst-exames", label: "Exames Ocupacionais", href: "/sst/exames", modulo: "sst.exames", Icone: IconeExames },
+  {
+    id: "sst-exames",
+    label: "Exames Ocupacionais",
+    href: "/sst/exames",
+    modulo: "sst.exames",
+    Icone: IconeExames,
+    itens: [
+      { aba: "colaboradores", label: "Colaboradores" },
+      { aba: "matriz", label: "Matriz por Função" },
+      { aba: "ocupacional", label: "Matriz Ocupacional" },
+      { aba: "custos", label: "Custo e Valores" },
+      { aba: "documentos", label: "Documentos" },
+    ],
+  },
   { id: "sst-programas", label: "Programas SST", href: "/sst/programas", modulo: "sst.programas", Icone: IconeProgramas },
-] as const;
+];
 
-const MODULOS_DHO = [
+const MODULOS_DHO: ModuloFrente[] = [
   { id: "dho-endo-dashboard", label: "Endomarketing", href: "/dho/endomarketing", modulo: "dho.dashboard", Icone: IconeEndomarketing },
   { id: "dho-endo-kits", label: "Estoque de Kits", href: "/dho/endomarketing/kits", modulo: "dho.kits", Icone: IconeKit },
-] as const;
+];
 
 export function Sidebar({ counts, sessao }: { counts?: NavCounts; sessao: SessaoPayload }) {
   const pathname = usePathname();
+  const abaAtual = useSearchParams().get("aba");
   const [abertoMobile, setAbertoMobile] = useState(false);
   // Fica FORA do <aside>: ele tem transform (translate-x, pro slide no celular),
   // e qualquer transform vira containing block de position:fixed — o modal
@@ -251,7 +275,8 @@ export function Sidebar({ counts, sessao }: { counts?: NavCounts; sessao: Sessao
     .filter((grupo) => grupo.itens.length > 0);
 
   const [aberto, setAberto] = useState<string | null>(
-    grupos.find((g) => pathname === g.base || pathname?.startsWith(`${g.base}/`))?.id ?? null,
+    grupos.find((g) => pathname === g.base || pathname?.startsWith(`${g.base}/`))?.id ??
+      (pathname?.startsWith("/sst/exames") ? "sst-exames" : null),
   );
 
   return (
@@ -335,6 +360,50 @@ export function Sidebar({ counts, sessao }: { counts?: NavCounts; sessao: Sessao
             // entrar em /sst/epi ou em /dho/endomarketing/kits.
             const ehRaizComFilho = m.href === "/sst" || m.href === "/dho/endomarketing";
             const ativo = ehRaizComFilho ? pathname === m.href : pathname === m.href || pathname?.startsWith(`${m.href}/`);
+            if (m.itens) {
+              const expandido = aberto === m.id;
+              const abaAtiva = abaAtual ?? m.itens[0].aba;
+              return (
+                <div key={m.id}>
+                  <button
+                    type="button"
+                    onClick={() => setAberto(expandido ? null : m.id)}
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors",
+                      ativo
+                        ? "bg-brand-primary-100 text-brand-primary-800"
+                        : "text-foreground-muted hover:bg-surface-page hover:text-foreground",
+                    )}
+                  >
+                    <span className={cn(ativo ? "text-brand-primary" : "text-brand-neutral")}>
+                      <m.Icone />
+                    </span>
+                    <span className="flex-1 text-left">{m.label}</span>
+                    <span className="text-[10px] text-brand-primary">{expandido ? "▲" : "▼"}</span>
+                  </button>
+                  {expandido && (
+                    <div className="mt-0.5 mb-1 ml-[21px] flex flex-col gap-0.5 border-l border-hairline pl-3">
+                      {m.itens.map((item) => {
+                        const itemAtivo = ativo && abaAtiva === item.aba;
+                        return (
+                          <Link
+                            key={item.aba}
+                            href={`${m.href}?aba=${item.aba}`}
+                            className={cn(
+                              "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[12.5px] font-normal transition-colors",
+                              itemAtivo ? "text-brand-primary-800" : "text-foreground-muted hover:bg-surface-page hover:text-foreground",
+                            )}
+                          >
+                            <span className={cn("h-[5px] w-[5px] shrink-0 rounded-full", itemAtivo ? "bg-brand-primary" : "bg-brand-surface")} />
+                            <span>{item.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
             return (
               <Link
                 key={m.id}

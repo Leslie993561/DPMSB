@@ -10,7 +10,7 @@ import { ExamesPageClient, type AbaExames } from "@/components/modules/sst/Exame
 
 export const metadata = { title: "Exames Ocupacionais — Portal Recursos Humanos" };
 
-const ABAS_VALIDAS: AbaExames[] = ["colaboradores", "matriz", "ocupacional", "custos"];
+const ABAS_VALIDAS: AbaExames[] = ["colaboradores", "matriz", "ocupacional", "custos", "documentos"];
 
 export default async function SstExamesPage({
   searchParams,

@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Card } from "@/components/shared/Card";
+import { DocumentosPorMes } from "@/components/shared/DocumentosPorMes";
 import { Badge } from "@/components/shared/Badge";
 import { Modal } from "@/components/shared/Modal";
 import { Drawer } from "@/components/shared/Drawer";
@@ -33,14 +33,7 @@ interface FichaExameResumo {
   anexoNome: string | null;
 }
 
-export type AbaExames = "colaboradores" | "matriz" | "ocupacional" | "custos";
-
-const ABAS: { id: AbaExames; label: string }[] = [
-  { id: "colaboradores", label: "Colaboradores" },
-  { id: "matriz", label: "Matriz por Função" },
-  { id: "ocupacional", label: "Matriz Ocupacional" },
-  { id: "custos", label: "Custo e Valores" },
-];
+export type AbaExames = "colaboradores" | "matriz" | "ocupacional" | "custos" | "documentos";
 
 /** Cor por grupo de risco — os nomes vêm crus da planilha (domain.ts não tem enum pra isto). */
 function corRisco(tipo: string): string {
@@ -97,26 +90,13 @@ export function ExamesPageClient({
             </button>
           )}
         </label>
-        {ABAS.map((a) => (
-          <Link
-            key={a.id}
-            href={`/sst/exames?aba=${a.id}`}
-            className={cn(
-              "rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors",
-              aba === a.id
-                ? "border-brand-primary/50 bg-brand-primary-100 text-brand-primary-800"
-                : "border-hairline bg-background text-foreground hover:border-brand-primary hover:bg-brand-primary-050 hover:text-brand-primary-800",
-            )}
-          >
-            {a.label}
-          </Link>
-        ))}
       </div>
 
       {aba === "colaboradores" && <ColaboradoresTab colaboradores={colaboradores} matriz={matrizExames} busca={busca} onBusca={setBusca} />}
       {aba === "matriz" && <MatrizExamesTab matriz={matrizExames} catalogoExames={catalogoExames.map((c) => c.nome)} />}
       {aba === "ocupacional" && <MatrizOcupacionalTab setores={setoresOcupacionais} catalogoExames={catalogoExames} />}
       {aba === "custos" && <CustosTab custos={custos} />}
+      {aba === "documentos" && <DocumentosPorMes categoria="exames-documentos" />}
     </div>
   );
 }
@@ -1559,10 +1539,7 @@ export function AnexarDocumentosFaturaModal({ onFechar, onSalvo }: { onFechar: (
 function FaturasMensais() {
   const router = useRouter();
   const [faturas, setFaturas] = useState<FaturaResumo[]>([]);
-  const [enviando, setEnviando] = useState(false);
-  const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [aberta, setAberta] = useState<string | null>(null);
-  const [anexandoDocs, setAnexandoDocs] = useState(false);
 
   const carregar = useCallback(async () => {
     const resp = await fetch("/api/sst/exames/faturas");
@@ -1571,33 +1548,6 @@ function FaturasMensais() {
   useEffect(() => {
     void carregar();
   }, [carregar]);
-
-  async function importar(arquivo: File) {
-    setEnviando(true);
-    setAviso(null);
-    const form = new FormData();
-    form.append("arquivo", arquivo);
-    const resp = await fetch("/api/sst/exames/faturas", { method: "POST", body: form });
-    const dados = (await resp.json().catch(() => ({}))) as {
-      erro?: string;
-      fechamento?: string;
-      total?: number;
-      asos?: number;
-      substituiu?: boolean;
-      divergeDaSoma?: boolean;
-    };
-    setEnviando(false);
-    if (!resp.ok) {
-      setAviso({ tipo: "erro", texto: dados.erro ?? "Não foi possível importar a fatura." });
-      return;
-    }
-    setAviso({
-      tipo: "ok",
-      texto: `Fatura de ${dados.fechamento} ${dados.substituiu ? "substituída" : "importada"}: ${dados.asos} ASO(s), total ${formatarMoeda(dados.total ?? 0)}.${dados.divergeDaSoma ? " Atenção: a soma dos ASOs difere do total impresso na fatura." : ""}`,
-    });
-    await carregar();
-    router.refresh();
-  }
 
   async function excluir(id: string) {
     if (!window.confirm("Excluir esta fatura importada?")) return;
@@ -1611,44 +1561,9 @@ function FaturasMensais() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-[13px] font-semibold text-foreground">Faturas mensais da clínica</p>
-          <p className="text-[11px] text-foreground-muted">Importe o PDF da fatura de cada mês. Reimportar o mesmo mês substitui a anterior.</p>
+          <p className="text-[11px] text-foreground-muted">Para importar uma fatura, use o botão no topo da página. Reimportar o mesmo mês substitui a anterior.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setAnexandoDocs(true)}
-          title="Anexar fatura, NF e boleto do mês"
-          aria-label="Anexar documentos do mês"
-          className="ml-auto rounded-md border border-hairline px-2.5 py-1.5 text-[14px] text-brand-primary hover:bg-brand-primary-100"
-        >
-          📎
-        </button>
-        <label
-          className={cn(
-            "cursor-pointer rounded-md bg-brand-primary px-3 py-1.5 text-[12px] font-semibold text-brand-white hover:bg-brand-primary-hover",
-            enviando && "pointer-events-none opacity-60",
-          )}
-        >
-          {enviando ? "Importando…" : "Importar fatura (PDF)"}
-          <input
-            type="file"
-            accept="application/pdf"
-            className="hidden"
-            onChange={(e) => {
-              const arquivo = e.target.files?.[0];
-              e.target.value = "";
-              if (arquivo) void importar(arquivo);
-            }}
-          />
-        </label>
       </div>
-
-      {aviso && (
-        <p className={cn("rounded-md px-3 py-2 text-[12px]", aviso.tipo === "ok" ? "bg-status-success-bg text-status-success" : "bg-status-danger-bg text-status-danger")}>
-          {aviso.texto}
-        </p>
-      )}
-
-      {anexandoDocs && <AnexarDocumentosFaturaModal onFechar={() => setAnexandoDocs(false)} onSalvo={() => setAnexandoDocs(false)} />}
 
       {faturas.length > 0 && (
         <div className="overflow-hidden rounded-md border border-hairline">
