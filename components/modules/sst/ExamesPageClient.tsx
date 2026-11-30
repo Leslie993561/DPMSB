@@ -1367,7 +1367,7 @@ function tipoPeloNome(nome: string): TipoAnexoFatura | null {
 }
 
 /** Escolhe o mês e anexa fatura, NF e boleto de uma vez (seleção múltipla) ou um a um. */
-function AnexarDocumentosFaturaModal({ onFechar, onSalvo }: { onFechar: () => void; onSalvo: () => void }) {
+export function AnexarDocumentosFaturaModal({ onFechar, onSalvo }: { onFechar: () => void; onSalvo: () => void }) {
   const [competencia, setCompetencia] = useState(() => new Date().toISOString().slice(0, 7));
   const [arquivos, setArquivos] = useState<Partial<Record<TipoAnexoFatura, File>>>({});
   const [enviando, setEnviando] = useState(false);

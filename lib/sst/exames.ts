@@ -628,3 +628,131 @@ export async function obterCustosExames(escopo: EscopoColaboradores = null): Pro
     };
   }).sort((a, b) => b.valorEstimado - a.valorEstimado);
 }
+
+// ---------- Exportação em planilha ----------
+
+export type SituacaoExame = "Pendente" | "Vencido" | "A vencer" | "Em dia";
+
+export interface LinhaSituacaoExame {
+  colaborador: string;
+  cargo: string;
+  departamento: string;
+  vinculo: string;
+  funcao: string;
+  exame: string;
+  situacao: SituacaoExame;
+  ultimaRealizacao: string;
+  vencimento: string;
+}
+
+export interface LinhaHistoricoExame {
+  colaborador: string;
+  cargo: string;
+  departamento: string;
+  status: string;
+  tipoAso: string;
+  exame: string;
+  dataRealizacao: string;
+  dataPrevista: string;
+  anexo: string;
+}
+
+const DIAS_A_VENCER = 30;
+
+/** Situação atual de cada exame obrigatório de cada colaborador ativo (mesma regra do chip "Vencido" da lista). */
+export async function listarSituacaoExamesParaExportar(escopo: EscopoColaboradores = null): Promise<LinhaSituacaoExame[]> {
+  const [todos, mapaExames, nascimentos, ultimas] = await Promise.all([
+    listarColaboradores(),
+    obterExamesPorFuncao(),
+    obterNascimentos(),
+    sstQuery<{ colab_id: string; exame: string; data_realizacao: string; data_prevista: string | null }>(
+      `SELECT DISTINCT ON (colab_id, exame) colab_id, exame, data_realizacao, data_prevista FROM sst_exames_realizados
+         ORDER BY colab_id, exame, to_date(NULLIF(data_realizacao, ''), 'DD/MM/YYYY') DESC NULLS LAST, created_at DESC`,
+    ),
+  ]);
+  const porColab = new Map<number, Map<string, { dataRealizacao: string; dataPrevista: string | null }>>();
+  for (const r of ultimas) {
+    const id = Number(r.colab_id);
+    const mapa = porColab.get(id) ?? new Map<string, { dataRealizacao: string; dataPrevista: string | null }>();
+    mapa.set(r.exame, { dataRealizacao: r.data_realizacao, dataPrevista: r.data_prevista });
+    porColab.set(id, mapa);
+  }
+
+  const hoje = new Date();
+  const limite = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + DIAS_A_VENCER);
+  const linhas: LinhaSituacaoExame[] = [];
+  for (const c of todos) {
+    if (c.status === "desligado" || !emEscopo(escopo, c.id)) continue;
+    const funcao = funcaoCorrespondente(c.cargo, c.departamento, FUNCOES_MATRIZ_EXAMES);
+    const obrigatorios = funcao ? (mapaExames.get(funcao) ?? []) : [];
+    const realizados = porColab.get(c.id) ?? new Map<string, { dataRealizacao: string; dataPrevista: string | null }>();
+    const nascimento = nascimentos.get(c.id);
+    for (const exame of obrigatorios) {
+      // ECG abaixo de 40 anos não é exigido.
+      if (exame === EXAME_ECG && !ecgSeAplica(nascimento, hoje)) continue;
+      const info = realizados.get(exame);
+      const prevista =
+        exame === EXAME_ECG && info?.dataRealizacao && ecgSeAplica(nascimento, hoje)
+          ? somarMeses(info.dataRealizacao, MESES_ECG)
+          : (info?.dataPrevista ?? null);
+      let situacao: SituacaoExame;
+      if (!info) situacao = "Pendente";
+      else if (exameVencido(prevista, true, hoje)) situacao = "Vencido";
+      else {
+        const d = prevista ? dataBrParaDate(prevista) : null;
+        situacao = d && d <= limite ? "A vencer" : "Em dia";
+      }
+      linhas.push({
+        colaborador: c.nome,
+        cargo: c.cargo ?? "",
+        departamento: c.departamento ?? "",
+        vinculo: c.vinculo ?? "",
+        funcao: funcao ?? "",
+        exame,
+        situacao,
+        ultimaRealizacao: info?.dataRealizacao ?? "",
+        vencimento: prevista ?? "",
+      });
+    }
+  }
+  return linhas.sort((a, b) => a.colaborador.localeCompare(b.colaborador, "pt-BR") || a.exame.localeCompare(b.exame, "pt-BR"));
+}
+
+/** Histórico completo: toda realização de exame já registrada (todas as fichas), de todos os colaboradores no escopo. */
+export async function listarHistoricoExamesParaExportar(escopo: EscopoColaboradores = null): Promise<LinhaHistoricoExame[]> {
+  const [todos, registros] = await Promise.all([
+    listarColaboradores(),
+    sstQuery<{
+      colab_id: string;
+      exame: string;
+      data_realizacao: string;
+      data_prevista: string | null;
+      tipo_aso: string | null;
+      anexo_nome: string | null;
+    }>(
+      `SELECT r.colab_id, r.exame, r.data_realizacao, r.data_prevista, f.tipo_aso, f.anexo_nome
+         FROM sst_exames_realizados r LEFT JOIN sst_fichas_exame f ON f.id = r.ficha_id
+         ORDER BY r.colab_id, to_date(NULLIF(r.data_realizacao, ''), 'DD/MM/YYYY') DESC NULLS LAST, r.exame`,
+    ),
+  ]);
+  const porId = new Map(todos.map((c) => [c.id, c]));
+  const rotuloAso = new Map(TIPOS_ASO.map((t) => [t.valor, t.label]));
+  const linhas: LinhaHistoricoExame[] = [];
+  for (const r of registros) {
+    const id = Number(r.colab_id);
+    const c = porId.get(id);
+    if (!c || !emEscopo(escopo, id)) continue;
+    linhas.push({
+      colaborador: c.nome,
+      cargo: c.cargo ?? "",
+      departamento: c.departamento ?? "",
+      status: c.status === "desligado" ? "Desligado" : "Ativo",
+      tipoAso: r.tipo_aso ? (rotuloAso.get(r.tipo_aso) ?? r.tipo_aso) : "",
+      exame: r.exame,
+      dataRealizacao: r.data_realizacao,
+      dataPrevista: r.data_prevista ?? "",
+      anexo: r.anexo_nome ?? "",
+    });
+  }
+  return linhas.sort((a, b) => a.colaborador.localeCompare(b.colaborador, "pt-BR"));
+}

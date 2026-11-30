@@ -5,6 +5,7 @@ import { CATALOGO_EXAMES_OCUPACIONAIS } from "@/lib/sst/domain";
 import { escopoColaboradoresDoGestor } from "@/lib/acesso/equipeGestor";
 import { listarColaboradoresParaExames, obterCargosOcupacionais, obterCustosExames, obterMatrizExames } from "@/lib/sst/exames";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AcoesCabecalhoExames } from "@/components/modules/sst/AcoesCabecalhoExames";
 import { ExamesPageClient, type AbaExames } from "@/components/modules/sst/ExamesPageClient";
 
 export const metadata = { title: "Exames Ocupacionais — Portal Recursos Humanos" };
@@ -37,7 +38,7 @@ export default async function SstExamesPage({
 
   return (
     <div className="space-y-4">
-      <PageHeader eyebrow="SST" titulo="Exames Ocupacionais" subtitulo="Colaboradores, matriz por função, matriz ocupacional e custos" />
+      <PageHeader eyebrow="SST" titulo="Exames Ocupacionais" subtitulo="Colaboradores, matriz por função, matriz ocupacional e custos" acao={<AcoesCabecalhoExames />} />
       <ExamesPageClient
         aba={aba}
         colaboradores={colaboradores}
