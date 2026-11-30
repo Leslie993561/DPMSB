@@ -1,0 +1,137 @@
+import JSZip from "jszip";
+import { PDFDocument } from "pdf-lib";
+import { carregarPdfParse } from "@/lib/parsing/carregarPdfParse";
+import { obterSessaoAtual } from "@/lib/auth/sessao";
+import { veEmpresaInteira } from "@/lib/acesso/equipeGestor";
+import { listarColaboradores } from "@/lib/db/colaboradores";
+
+export const runtime = "nodejs";
+
+const TAMANHO_MAX = 50 * 1024 * 1024;
+
+function normalizar(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function nomeParaArquivo(s: string): string {
+  return s.replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Recebe o PDF do Recibo de Pagamento (um holerite por página), identifica o
+ * colaborador de cada página e devolve um ZIP com um PDF por pessoa, nomeado
+ * "CPF_NOME - Recibo de Pagamento.pdf" (CPF só com números).
+ */
+export async function POST(request: Request) {
+  const sessao = await obterSessaoAtual();
+  if (!sessao) return Response.json({ erro: "Sem permissão." }, { status: 403 });
+  if (!(await veEmpresaInteira())) return Response.json({ erro: "Sem permissão." }, { status: 403 });
+
+  const form = await request.formData();
+  const arquivo = form.get("arquivo");
+  if (!(arquivo instanceof File)) return Response.json({ erro: "Envie o PDF." }, { status: 400 });
+  if (arquivo.type !== "application/pdf") return Response.json({ erro: "Só é permitido PDF." }, { status: 400 });
+  if (arquivo.size > TAMANHO_MAX) return Response.json({ erro: "O PDF não pode passar de 50MB." }, { status: 400 });
+
+  const bytes = new Uint8Array(await arquivo.arrayBuffer());
+
+  const { PDFParse } = await carregarPdfParse();
+  const parser = new PDFParse({ data: bytes.slice() });
+  let paginas: string[];
+  try {
+    const r = await parser.getText();
+    paginas = (r.pages ?? []).map((p: { text: string }) => p.text ?? "");
+  } finally {
+    await parser.destroy();
+  }
+  if (paginas.join("").trim().length < 20) {
+    return Response.json({ erro: "Este PDF não tem camada de texto (parece digitalizado) — não dá para ler automaticamente." }, { status: 422 });
+  }
+
+  const colaboradores = (await listarColaboradores()).map((c) => ({
+    nome: c.nome,
+    chave: normalizar(c.nome),
+    cpf: (c.cpf ?? "").replace(/\D/g, ""),
+  }));
+  const porNome = new Map<string, (typeof colaboradores)[number][]>();
+  for (const c of colaboradores) porNome.set(c.chave, [...(porNome.get(c.chave) ?? []), c]);
+
+  // Grupo = páginas consecutivas da mesma pessoa (ex.: reprocessamento no meio do mês).
+  const grupos: { chave: string; nomeLido: string; paginas: number[] }[] = [];
+  const naoLidas: number[] = [];
+
+  paginas.forEach((texto, idx) => {
+    const linhas = texto.split("\n").map((l) => l.trim()).filter(Boolean);
+    let nomeLido: string | null = null;
+    for (let i = 0; i < linhas.length; i++) {
+      if (linhas[i] === "Código" && /^\d+$/.test(linhas[i - 1] ?? "") && linhas[i + 1]) {
+        nomeLido = linhas[i + 1];
+        break;
+      }
+    }
+    if (!nomeLido) {
+      // Plano B: algum colaborador cujo nome aparece inteiro na página.
+      const textoNorm = normalizar(texto);
+      const achados = colaboradores.filter((c) => c.chave.length > 8 && textoNorm.includes(c.chave));
+      if (achados.length === 1) nomeLido = achados[0].nome;
+    }
+    if (!nomeLido) {
+      naoLidas.push(idx);
+      return;
+    }
+    const chave = normalizar(nomeLido);
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.chave === chave && ultimo.paginas[ultimo.paginas.length - 1] === idx - 1) ultimo.paginas.push(idx);
+    else grupos.push({ chave, nomeLido, paginas: [idx] });
+  });
+
+  const origem = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const zip = new JSZip();
+  const usados = new Set<string>();
+  const semCpf: string[] = [];
+
+  const unico = (base: string) => {
+    let nome = `${base}.pdf`;
+    let n = 2;
+    while (usados.has(nome.toLowerCase())) nome = `${base} (${n++}).pdf`;
+    usados.add(nome.toLowerCase());
+    return nome;
+  };
+
+  const gerar = async (indices: number[]) => {
+    const doc = await PDFDocument.create();
+    const copiadas = await doc.copyPages(origem, indices);
+    copiadas.forEach((p) => doc.addPage(p));
+    return doc.save();
+  };
+
+  let gerados = 0;
+  for (const g of grupos) {
+    const candidatos = porNome.get(g.chave) ?? [];
+    const cpf = candidatos.length === 1 ? candidatos[0].cpf : "";
+    const nomeFinal = nomeParaArquivo(candidatos[0]?.nome ?? g.nomeLido);
+    if (!cpf) semCpf.push(g.nomeLido);
+    const base = `${cpf || "SEM CPF"}_${nomeFinal} - Recibo de Pagamento`;
+    zip.file(unico(base), await gerar(g.paginas));
+    gerados++;
+  }
+  for (const idx of naoLidas) {
+    zip.file(unico(`NAO IDENTIFICADO_pagina ${idx + 1}`), await gerar([idx]));
+  }
+
+  const conteudo = await zip.generateAsync({ type: "uint8array" });
+  const resumo = encodeURIComponent(JSON.stringify({ gerados, semCpf, naoIdentificadas: naoLidas.map((i) => i + 1), paginas: paginas.length }));
+  return new Response(conteudo as unknown as BodyInit, {
+    headers: {
+      "Content-Type": "application/zip",
+      "Content-Disposition": 'attachment; filename="recibos-separados.zip"',
+      "X-Resumo": resumo,
+    },
+  });
+}

@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { BreakdownDashboardTab } from "./BreakdownDashboardTab";
 import { RelatorioDetalhadoTab } from "./RelatorioDetalhadoTab";
 import { HistoricoMovimentacoesTab } from "./HistoricoMovimentacoesTab";
+import { SepararRecibosBotao } from "./SepararRecibosBotao";
 import { DocumentosPorMes } from "@/components/shared/DocumentosPorMes";
 
 type Aba = "dashboard" | "relatorio" | "movimentacoes" | "documentos";
@@ -28,7 +29,7 @@ export function FolhaPageClient() {
 
   return (
     <div className="space-y-5">
-      {aba !== "relatorio" && <PageHeader eyebrow="Breakdown de Folha" titulo={INFO[aba].titulo} subtitulo={INFO[aba].subtitulo} />}
+      {aba !== "relatorio" && <PageHeader eyebrow="Breakdown de Folha" titulo={INFO[aba].titulo} subtitulo={INFO[aba].subtitulo} acao={aba === "documentos" ? <SepararRecibosBotao /> : undefined} />}
 
       {aba === "dashboard" && <BreakdownDashboardTab />}
       {aba === "relatorio" && <RelatorioDetalhadoTab />}
