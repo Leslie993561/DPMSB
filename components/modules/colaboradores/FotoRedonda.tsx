@@ -3,13 +3,20 @@
 import { useEffect, useState } from "react";
 
 /** Mapa { colaboradorId: atualizadoEm } de quem tem foto — a versão entra na URL para o navegador renovar o cache ao trocar a foto. */
+export const EVENTO_FOTO_ALTERADA = "colaborador-foto-alterada";
+
 export function useFotosVersoes(): Record<number, string> {
   const [versoes, setVersoes] = useState<Record<number, string>>({});
   useEffect(() => {
-    void fetch("/api/colaboradores/fotos")
-      .then((r) => r.json())
-      .then((d: { fotos?: Record<number, string> }) => setVersoes(d.fotos ?? {}))
-      .catch(() => {});
+    const carregar = () =>
+      void fetch("/api/colaboradores/fotos")
+        .then((r) => r.json())
+        .then((d: { fotos?: Record<number, string> }) => setVersoes(d.fotos ?? {}))
+        .catch(() => {});
+    carregar();
+    // Trocar a foto na janela de edição atualiza a miniatura da tabela sem recarregar a página.
+    window.addEventListener(EVENTO_FOTO_ALTERADA, carregar);
+    return () => window.removeEventListener(EVENTO_FOTO_ALTERADA, carregar);
   }, []);
   return versoes;
 }

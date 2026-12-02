@@ -8,6 +8,7 @@ export function Drawer({
   subtitulo,
   eyebrow,
   icone,
+  avatar,
   children,
   rodape,
   largura = "26rem",
@@ -18,6 +19,8 @@ export function Drawer({
   subtitulo?: string;
   eyebrow?: string;
   icone?: React.ReactNode;
+  /** Substitui o ícone quadrado (ex.: foto do colaborador com lápis de edição). */
+  avatar?: React.ReactNode;
   children: React.ReactNode;
   rodape?: React.ReactNode;
   largura?: string;
@@ -32,7 +35,8 @@ export function Drawer({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-hairline bg-background px-4 py-2.5">
-          {icone && (
+          {avatar}
+          {!avatar && icone && (
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-brand-primary-100 text-brand-primary-800">
               {icone}
             </span>

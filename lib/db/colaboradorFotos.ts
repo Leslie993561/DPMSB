@@ -48,3 +48,47 @@ export async function salvarFoto(colaboradorId: number, bytesOriginais: Buffer):
     args: [colaboradorId, jpeg],
   });
 }
+
+export interface FotoExtra {
+  id: number;
+  colaboradorId: number;
+  nome: string;
+  parentesco: string;
+  criadoEm: string;
+}
+
+export async function listarFotosExtras(colaboradorId: number): Promise<FotoExtra[]> {
+  const db = await getDb();
+  const r = await db.execute({
+    sql: "SELECT id, colaborador_id, nome, parentesco, criado_em FROM colaborador_fotos_extras WHERE colaborador_id = ? ORDER BY id",
+    args: [colaboradorId],
+  });
+  return (r.rows as unknown as { id: number; colaborador_id: number; nome: string; parentesco: string; criado_em: string }[]).map((l) => ({
+    id: l.id,
+    colaboradorId: l.colaborador_id,
+    nome: l.nome,
+    parentesco: l.parentesco,
+    criadoEm: l.criado_em,
+  }));
+}
+
+export async function buscarFotoExtra(id: number): Promise<{ colaboradorId: number; dados: Buffer; tipo: string } | null> {
+  const db = await getDb();
+  const r = await db.execute({ sql: "SELECT colaborador_id, dados, tipo FROM colaborador_fotos_extras WHERE id = ?", args: [id] });
+  const l = r.rows[0] as unknown as { colaborador_id: number; dados: Buffer; tipo: string } | undefined;
+  return l ? { colaboradorId: l.colaborador_id, dados: l.dados, tipo: l.tipo } : null;
+}
+
+export async function adicionarFotoExtra(colaboradorId: number, nome: string, parentesco: string, bytesOriginais: Buffer): Promise<void> {
+  const jpeg = await converterFoto(bytesOriginais);
+  const db = await getDb();
+  await db.execute({
+    sql: "INSERT INTO colaborador_fotos_extras (colaborador_id, nome, parentesco, dados, tipo) VALUES (?, ?, ?, ?, 'image/jpeg')",
+    args: [colaboradorId, nome, parentesco, jpeg],
+  });
+}
+
+export async function excluirFotoExtra(id: number): Promise<void> {
+  const db = await getDb();
+  await db.execute({ sql: "DELETE FROM colaborador_fotos_extras WHERE id = ?", args: [id] });
+}

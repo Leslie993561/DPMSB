@@ -342,6 +342,18 @@ ALTER TABLE colaborador_fotos ALTER COLUMN caminho DROP NOT NULL;
 ALTER TABLE colaborador_fotos ADD COLUMN IF NOT EXISTS dados BYTEA;
 ALTER TABLE colaborador_fotos ADD COLUMN IF NOT EXISTS tipo TEXT;
 
+-- Outras fotos do perfil (familiares, dependentes...): cada uma com o nome de
+-- quem aparece e o grau de parentesco. Só o RH vê — é dado pessoal (LGPD).
+CREATE TABLE IF NOT EXISTS colaborador_fotos_extras (
+  id SERIAL PRIMARY KEY,
+  colaborador_id INTEGER NOT NULL REFERENCES colaboradores(id) ON DELETE CASCADE,
+  nome TEXT NOT NULL,
+  parentesco TEXT NOT NULL,
+  dados BYTEA NOT NULL,
+  tipo TEXT NOT NULL DEFAULT 'image/jpeg',
+  criado_em TEXT NOT NULL DEFAULT to_char(now(), 'YYYY-MM-DD HH24:MI:SS')
+);
+
 -- Setores criados pelo RH no "+" do Quadro de Colaboradores (além da lista fixa de lib/setores.ts).
 CREATE TABLE IF NOT EXISTS setores_extras (
   nome TEXT PRIMARY KEY

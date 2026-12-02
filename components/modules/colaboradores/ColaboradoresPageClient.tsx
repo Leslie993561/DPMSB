@@ -12,6 +12,7 @@ import { ColaboradoresTable } from "./ColaboradoresTable";
 import { ImportarColaboradoresPanel } from "./ImportarColaboradoresPanel";
 import { OrganogramaTab } from "./OrganogramaTab";
 import { FotosGaleria } from "./FotosGaleria";
+import { FotoPerfil } from "./FotoPerfil";
 import { siglaSetor } from "@/lib/setores";
 
 /** Valor sentinela de `filtroPrincipal` para o filtro "Desl" — não é um nome de departamento real. */
@@ -244,6 +245,11 @@ export function ColaboradoresPageClient() {
           <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
             <path d="M7 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5 7c0-2.76 2.24-5 5-5s5 2.24 5 5v1H2v-1Zm13-4h1.5v-2H15v-1.5h-1.5V10H12v1.5h-1.5v2H12V15h1.5v-2H15Z" />
           </svg>
+        }
+        avatar={
+          drawer !== "fechado" && drawer !== "novo" ? (
+            <FotoPerfil key={drawer.id} colaboradorId={drawer.id} nome={drawer.nome} somenteLeitura={somenteLeitura} />
+          ) : undefined
         }
         titulo={
           drawer !== "fechado" && drawer !== "novo"
