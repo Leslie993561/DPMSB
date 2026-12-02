@@ -5,6 +5,7 @@ import type { Colaborador, Vinculo } from "@/lib/db/colaboradores";
 import { Badge, type CorBadge } from "@/components/shared/Badge";
 import { formatarDataBr, formatarMoeda } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { FotoRedonda, useFotosVersoes } from "./FotoRedonda";
 
 export const COR_VINCULO: Record<Vinculo, CorBadge> = {
   CLT: "azul",
@@ -155,9 +156,10 @@ export function ColaboradoresTable({
     });
   }, [linhas, porAniversario]);
 
+  const fotos = useFotosVersoes();
   const algumFiltroAtivo = Object.values(filtros).some(Boolean);
   // Some a coluna de aniversário (dado pessoal) quando é gestor vendo a equipe.
-  const totalColunas = (desligados ? 10 : 8) - (!desligados && somenteLeitura ? 1 : 0);
+  const totalColunas = (desligados ? 11 : 9) - (!desligados && somenteLeitura ? 1 : 0);
 
   if (colaboradores.length === 0) {
     return <p className="p-5 text-[12.5px] text-foreground-muted">Nenhum colaborador encontrado.</p>;
@@ -201,6 +203,16 @@ export function ColaboradoresTable({
                 ))}
               </div>
             </CabecalhoFiltravel>
+
+            <th className="w-10 px-2 py-1 text-center" title="Foto do colaborador">
+              <svg viewBox="0 0 20 20" fill="currentColor" className="mx-auto h-3.5 w-3.5" aria-label="Foto">
+                <path
+                  fillRule="evenodd"
+                  d="M1 6a2 2 0 0 1 2-2h1.5l.7-1.05A1 1 0 0 1 6.03 2.5h7.94a1 1 0 0 1 .83.45L15.5 4H17a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6Zm9 8.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </th>
 
             <CabecalhoFiltravel
               label="Colaborador / Cargo · Setor"
@@ -359,6 +371,9 @@ export function ColaboradoresTable({
                   )}
               <tr className="border-b border-hairline/70 last:border-0 hover:bg-surface-page/60">
                 <td className="px-3 py-1">{c.vinculo ? <Badge cor={COR_VINCULO[c.vinculo]}>{c.vinculo}</Badge> : "—"}</td>
+                <td className="px-2 py-1 text-center">
+                  <FotoRedonda id={c.id} nome={c.nome} versao={fotos[c.id]} />
+                </td>
                 <td className="px-3 py-1">
                   <div className="font-medium text-foreground uppercase">{c.nome}</div>
                   <div className="text-[10px] text-foreground-muted">
