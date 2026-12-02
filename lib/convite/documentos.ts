@@ -21,6 +21,12 @@ export interface DocumentoConvite {
 export const DOCUMENTOS_PESSOAIS: DocumentoConvite[] = [
   { chave: "curriculo", nome: "Currículo Profissional Atualizado" },
   { chave: "foto_3x4", nome: "1 foto modelo 3x4 — digital", dica: "Foto digital em JPG ou PNG, de frente e com fundo claro.", formato: "foto" },
+  {
+    chave: "foto_descontraida",
+    nome: "1 foto descontraída — modelo WhatsApp ou Instagram",
+    dica: "Foto sua, sorrindo e de rosto bem visível, como a de perfil do WhatsApp ou Instagram. Em JPG ou PNG.",
+    formato: "foto",
+  },
   { chave: "declaracao_escola", nome: "Declaração da escola dos filhos de 7 a 14 anos", dica: "Precisa estar com a data atual (do ano vigente)." },
   { chave: "conta_bancaria", nome: "Conta Bancária (Bradesco)", dica: "Comprovante da conta no Bradesco (cartão ou extrato com agência e conta)." },
   { chave: "carta_recomendacao", nome: "Carta de recomendação do último emprego" },
@@ -59,6 +65,12 @@ export const DOCUMENTOS_PJ: DocumentoConvite[] = [
   { chave: "pj_cpf", nome: "CPF" },
   { chave: "pj_cnpj", nome: "Cartão CNPJ" },
   { chave: "pj_comprovante_residencia", nome: "Comprovante de residência" },
+  {
+    chave: "pj_foto_descontraida",
+    nome: "1 foto descontraída — modelo WhatsApp ou Instagram",
+    dica: "Foto sua, sorrindo e de rosto bem visível, como a de perfil do WhatsApp ou Instagram. Em JPG ou PNG.",
+    formato: "foto",
+  },
 ];
 
 export type TipoContratacao = "CLT" | "PJ";

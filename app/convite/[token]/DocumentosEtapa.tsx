@@ -293,7 +293,7 @@ export function DocumentosEtapa({
         <p className="font-semibold text-foreground">Regras para anexar</p>
         <ul className="mt-1 list-disc pl-4">
           <li>
-            Anexe em <strong>PDF</strong> (a foto 3x4 pode ser JPG ou PNG), com
+            Anexe em <strong>PDF</strong> (as fotos podem ser JPG ou PNG), com
             até <strong>10 MB</strong> por arquivo.
           </li>
           <li>
