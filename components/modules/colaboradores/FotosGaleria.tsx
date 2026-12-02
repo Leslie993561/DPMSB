@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Colaborador } from "@/lib/db/colaboradores";
+import { abreviarNome } from "@/lib/format";
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/);
@@ -99,8 +100,12 @@ export function FotosGaleria({ colaboradores, somenteLeitura }: { colaboradores:
                     </button>
                   )}
                 </div>
-                <p className="line-clamp-2 text-[11.5px] leading-tight font-medium text-foreground">{c.nome}</p>
-                {c.cargo && <p className="line-clamp-1 text-[10.5px] font-light text-foreground-muted">{c.cargo}</p>}
+                <p className="line-clamp-2 text-[11.5px] leading-tight font-medium text-foreground" title={c.nome}>
+                  {abreviarNome(c.nome)}
+                </p>
+                {c.departamento && (
+                  <p className="line-clamp-1 text-[10.5px] font-light text-foreground-muted">{c.departamento}</p>
+                )}
               </li>
             );
           })}
