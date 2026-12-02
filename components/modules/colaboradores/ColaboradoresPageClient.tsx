@@ -11,6 +11,7 @@ import { ColaboradorDetalheLeitura } from "./ColaboradorDetalheLeitura";
 import { ColaboradoresTable } from "./ColaboradoresTable";
 import { ImportarColaboradoresPanel } from "./ImportarColaboradoresPanel";
 import { OrganogramaTab } from "./OrganogramaTab";
+import { FotosGaleria } from "./FotosGaleria";
 import { siglaSetor } from "@/lib/setores";
 
 /** Valor sentinela de `filtroPrincipal` para o filtro "Desl" — não é um nome de departamento real. */
@@ -25,6 +26,7 @@ export function ColaboradoresPageClient() {
   const [filtroPrincipal, setFiltroPrincipal] = useState("");
   const [drawer, setDrawer] = useState<"fechado" | "novo" | Colaborador>("fechado");
   const [importarAberto, setImportarAberto] = useState(false);
+  const [modoFotos, setModoFotos] = useState(false);
   const [setoresExtras, setSetoresExtras] = useState<string[]>([]);
   useEffect(() => {
     void fetch("/api/setores")
@@ -194,20 +196,44 @@ export function ColaboradoresPageClient() {
                     +
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setModoFotos((v) => !v)}
+                  title="Fotos dos colaboradores"
+                  aria-label="Fotos dos colaboradores"
+                  aria-pressed={modoFotos}
+                  className={
+                    modoFotos
+                      ? "flex h-6 w-6 items-center justify-center rounded-full border border-brand-primary/50 bg-brand-primary-100 text-brand-primary-800"
+                      : "flex h-6 w-6 items-center justify-center rounded-full border border-hairline bg-background text-brand-primary transition-colors hover:bg-brand-primary-100"
+                  }
+                >
+                  <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5" aria-hidden>
+                    <path
+                      fillRule="evenodd"
+                      d="M1 6a2 2 0 0 1 2-2h1.5l.7-1.05A1 1 0 0 1 6.03 2.5h7.94a1 1 0 0 1 .83.45L15.5 4H17a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6Zm9 8.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
               </div>
             )}
           </div>
 
-          <div className="rounded-md border border-hairline bg-background shadow-card">
-            {/* Na visão de desligados o que interessa é outro conjunto de colunas:
-                a data de saída e o valor da rescisão, no lugar do aniversário. */}
-            <ColaboradoresTable
-              colaboradores={filtrados}
-              onEditar={setDrawer}
-              desligados={verDesligados}
-              somenteLeitura={somenteLeitura}
-            />
-          </div>
+          {modoFotos ? (
+            <FotosGaleria colaboradores={filtrados} somenteLeitura={somenteLeitura} />
+          ) : (
+            <div className="rounded-md border border-hairline bg-background shadow-card">
+              {/* Na visão de desligados o que interessa é outro conjunto de colunas:
+                  a data de saída e o valor da rescisão, no lugar do aniversário. */}
+              <ColaboradoresTable
+                colaboradores={filtrados}
+                onEditar={setDrawer}
+                desligados={verDesligados}
+                somenteLeitura={somenteLeitura}
+              />
+            </div>
+          )}
         </>
       )}
 

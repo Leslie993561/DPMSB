@@ -328,6 +328,14 @@ CREATE TABLE IF NOT EXISTS beneficios_variaveis (
   criado_em TEXT NOT NULL DEFAULT to_char(now(), 'YYYY-MM-DD HH24:MI:SS')
 );
 
+-- Foto do colaborador (galeria do Quadro de Colaboradores, usada nos comunicados internos).
+-- O arquivo mora no Supabase Storage; aqui só o caminho. Uma foto por colaborador.
+CREATE TABLE IF NOT EXISTS colaborador_fotos (
+  colaborador_id INTEGER PRIMARY KEY REFERENCES colaboradores(id) ON DELETE CASCADE,
+  caminho TEXT NOT NULL,
+  atualizado_em TEXT NOT NULL DEFAULT to_char(now(), 'YYYY-MM-DD HH24:MI:SS')
+);
+
 -- Setores criados pelo RH no "+" do Quadro de Colaboradores (além da lista fixa de lib/setores.ts).
 CREATE TABLE IF NOT EXISTS setores_extras (
   nome TEXT PRIMARY KEY
