@@ -6,6 +6,8 @@ import { Badge, type CorBadge } from "@/components/shared/Badge";
 import { formatarDataBr, formatarMoeda } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { FotoRedonda, useFotosVersoes } from "./FotoRedonda";
+import { CartaoAniversarioModal } from "./CartaoAniversarioModal";
+import type { ItemCartao } from "./cartaoAniversario";
 
 export const COR_VINCULO: Record<Vinculo, CorBadge> = {
   CLT: "azul",
@@ -112,6 +114,8 @@ export function ColaboradoresTable({
   const [colunaAberta, setColunaAberta] = useState<"vinculo" | "texto" | "lider" | "admissao" | "tempo" | null>(null);
   /** Ordenação por aniversário: desligada por padrão, para a lista continuar na ordem do cadastro. */
   const [porAniversario, setPorAniversario] = useState(false);
+  /** Cartão de parabéns aberto: o mês e quem faz aniversário nele (fixado ao clicar, para não regerar a cada render). */
+  const [cartao, setCartao] = useState<{ mes: string; itens: ItemCartao[] } | null>(null);
 
   function definir<K extends keyof FiltrosColuna>(campo: K, valor: FiltrosColuna[K]) {
     setFiltros((atual) => ({ ...atual, [campo]: valor }));
@@ -365,7 +369,35 @@ export function ColaboradoresTable({
                         colSpan={totalColunas}
                         className="px-3 py-1 text-[10px] font-bold tracking-wide text-brand-primary-800 uppercase"
                       >
-                        {mes ?? "Sem data de nascimento"}
+                        <div className="flex items-center justify-between gap-2">
+                          <span>{mes ?? "Sem data de nascimento"}</span>
+                          {mes && !desligados && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCartao({
+                                  mes,
+                                  itens: ordenadas
+                                    .filter((x) => mesDoAniversario(x.dataNascimento) === mes)
+                                    .map((x) => ({
+                                      id: x.id,
+                                      nome: x.nome,
+                                      cargo: x.cargo,
+                                      dataNascimento: x.dataNascimento,
+                                      fotoVersao: fotos[x.id],
+                                    })),
+                                })
+                              }
+                              title={`Gerar cartão de parabéns de ${mes}`}
+                              aria-label={`Gerar cartão de parabéns de ${mes}`}
+                              className="flex h-5 w-5 items-center justify-center rounded text-brand-primary-800 transition-colors hover:bg-brand-primary-100"
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden>
+                                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )}
@@ -449,6 +481,7 @@ export function ColaboradoresTable({
           )}
         </tbody>
       </table>
+      {cartao && <CartaoAniversarioModal mes={cartao.mes} itens={cartao.itens} onFechar={() => setCartao(null)} />}
     </div>
   );
 }
