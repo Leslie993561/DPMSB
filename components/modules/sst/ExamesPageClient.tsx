@@ -1556,14 +1556,12 @@ function FaturasMensais() {
     router.refresh();
   }
 
+  // Sem faturas importadas não há o que mostrar aqui (a importação é pelo botão no topo da página).
+  if (faturas.length === 0) return null;
+
   return (
     <Card className="space-y-3 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-[13px] font-semibold text-foreground">Faturas mensais da clínica</p>
-          <p className="text-[11px] text-foreground-muted">Para importar uma fatura, use o botão no topo da página. Reimportar o mesmo mês substitui a anterior.</p>
-        </div>
-      </div>
+      <p className="text-[13px] font-semibold text-foreground">Faturas mensais da clínica</p>
 
       {faturas.length > 0 && (
         <div className="overflow-hidden rounded-md border border-hairline">
