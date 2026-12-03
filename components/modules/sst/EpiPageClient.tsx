@@ -109,21 +109,6 @@ export function EpiPageClient({
   );
 }
 
-const MESES_EXPORTAR = [
-  "Janeiro",
-  "Fevereiro",
-  "Março",
-  "Abril",
-  "Maio",
-  "Junho",
-  "Julho",
-  "Agosto",
-  "Setembro",
-  "Outubro",
-  "Novembro",
-  "Dezembro",
-];
-
 function ExportarEpiPopover({
   aberto,
   onAbrir,
@@ -133,12 +118,8 @@ function ExportarEpiPopover({
   onAbrir: () => void;
   onFechar: () => void;
 }) {
-  const hoje = new Date();
-  const [modo, setModo] = useState<"mensal" | "anual">("mensal");
-  const [mes, setMes] = useState(hoje.getMonth() + 1);
-  const [ano, setAno] = useState(hoje.getFullYear());
-  const anos = Array.from({ length: 6 }, (_, i) => hoje.getFullYear() - 1 + i);
-
+  const botao =
+    "flex w-full items-center justify-center gap-1.5 rounded-md border border-hairline px-3 py-2 text-[12.5px] font-semibold text-brand-primary-800 transition-colors hover:bg-brand-primary-050";
   return (
     <div className="relative">
       <button
@@ -154,86 +135,24 @@ function ExportarEpiPopover({
       {aberto && (
         <>
           <div className="fixed inset-0 z-40" onClick={onFechar} />
-          <div className="absolute top-full right-0 z-50 mt-1.5 w-[320px] rounded-md border border-hairline bg-background p-4 shadow-drawer">
-            <p className="text-[12.5px] font-bold text-foreground">Opção 1 · O que já foi entregue</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-foreground-muted">
-              Gera um .xlsx com uma linha por entrega de EPI e fardamento já confirmada (ficha assinada).
-            </p>
+          <div className="absolute top-full right-0 z-50 mt-1.5 flex w-[220px] flex-col gap-2 rounded-md border border-hairline bg-background p-3 shadow-drawer">
             <a
               href="/api/sst/epi/exportar/entregues"
               download
               onClick={onFechar}
-              className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-md border border-hairline px-3 py-2 text-[12px] font-semibold text-brand-primary-800 transition-colors hover:bg-brand-primary-050"
+              title="Todas as entregas de EPI e fardamento já confirmadas (ficha assinada)"
+              className={botao}
             >
-              ↓ Exportar entregas
+              ↓ Entregues
             </a>
-
-            <div className="my-3 border-t border-hairline" />
-
-            <p className="text-[12.5px] font-bold text-foreground">Opção 2 · Projeção de vencimentos</p>
-            <p className="mt-1 text-[11px] leading-relaxed text-foreground-muted">Quais EPIs vão vencer — por mês ou o ano inteiro.</p>
-
-            <div className="mt-2.5 flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => setModo("mensal")}
-                className={cn(
-                  "flex-1 rounded-md border px-2 py-1.5 text-[11.5px] font-medium transition-colors",
-                  modo === "mensal"
-                    ? "border-brand-primary/50 bg-brand-primary-100 text-brand-primary-800"
-                    : "border-hairline text-foreground-muted hover:bg-surface-page",
-                )}
-              >
-                Mensal
-              </button>
-              <button
-                type="button"
-                onClick={() => setModo("anual")}
-                className={cn(
-                  "flex-1 rounded-md border px-2 py-1.5 text-[11.5px] font-medium transition-colors",
-                  modo === "anual"
-                    ? "border-brand-primary/50 bg-brand-primary-100 text-brand-primary-800"
-                    : "border-hairline text-foreground-muted hover:bg-surface-page",
-                )}
-              >
-                Ano completo
-              </button>
-            </div>
-
-            <div className="mt-2 flex gap-1.5">
-              {modo === "mensal" && (
-                <select
-                  value={mes}
-                  onChange={(e) => setMes(Number(e.target.value))}
-                  className="flex-1 rounded-md border border-hairline bg-background px-2 py-1.5 text-[12px] text-foreground"
-                >
-                  {MESES_EXPORTAR.map((m, i) => (
-                    <option key={m} value={i + 1}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <select
-                value={ano}
-                onChange={(e) => setAno(Number(e.target.value))}
-                className="flex-1 rounded-md border border-hairline bg-background px-2 py-1.5 text-[12px] text-foreground"
-              >
-                {anos.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             <a
-              href={`/api/sst/epi/exportar/vencimentos?modo=${modo}&ano=${ano}${modo === "mensal" ? `&mes=${mes}` : ""}`}
+              href="/api/sst/epi/exportar/vencimentos"
               download
               onClick={onFechar}
-              className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-md bg-brand-primary px-3 py-2 text-[12.5px] font-semibold text-brand-white transition-colors hover:bg-brand-primary-700"
+              title="Todos os EPIs que estão vencidos neste momento"
+              className={botao}
             >
-              ↓ Exportar projeção
+              ↓ Vencidos
             </a>
           </div>
         </>

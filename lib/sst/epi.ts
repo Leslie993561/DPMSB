@@ -320,6 +320,11 @@ export async function listarProjecaoVencimentosEpi(escopo: EscopoColaboradores =
     .sort((a, b) => chaveOrdenacaoData(a.dataTroca).localeCompare(chaveOrdenacaoData(b.dataTroca)) || a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
+/** Todos os EPIs com a troca já vencida hoje (última entrega confirmada, sem aviso dispensado) — mais antigos primeiro. */
+export async function listarEpisVencidos(escopo: EscopoColaboradores = null): Promise<ProjecaoVencimentoLinha[]> {
+  return (await listarProjecaoVencimentosEpi(escopo)).filter((l) => jaVenceu(l.dataTroca));
+}
+
 export interface EpiParaComprar {
   epi: string;
   /** Colaboradores com esse EPI vencido (a quem a nova entrega será feita), em ordem alfabética. */
