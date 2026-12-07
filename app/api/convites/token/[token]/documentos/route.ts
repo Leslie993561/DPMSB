@@ -1,3 +1,4 @@
+import { exigirLiberacao } from "@/lib/convite/liberacao";
 import { blobConfigurado, subirArquivoPrivado } from "@/lib/storage";
 import { buscarConvitePorToken, convitePodeSubmeter } from "@/lib/db/convites";
 import { adicionarDocumentoEnviado, listarDocumentosEnviados } from "@/lib/db/conviteDocumentos";
@@ -23,6 +24,9 @@ export async function POST(request: Request, ctx: { params: Promise<{ token: str
   const { token } = await ctx.params;
   const convite = await buscarConvitePorToken(token);
   if (!convite || !convitePodeSubmeter(convite)) return Response.json(ERRO_INVALIDO, { status: 404 });
+
+  const bloqueio = await exigirLiberacao(convite);
+  if (bloqueio) return bloqueio;
   if (convite.colaboradorId === null) {
     return Response.json({ erro: "Envie primeiro seus dados pessoais ao RH." }, { status: 409 });
   }

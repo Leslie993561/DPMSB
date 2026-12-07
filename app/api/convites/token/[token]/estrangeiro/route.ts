@@ -1,3 +1,4 @@
+import { exigirLiberacao } from "@/lib/convite/liberacao";
 import { z } from "zod";
 import { buscarConvitePorToken, convitePodeSubmeter } from "@/lib/db/convites";
 import { salvarEstrangeiro } from "@/lib/db/conviteDocumentos";
@@ -19,6 +20,9 @@ export async function PUT(request: Request, ctx: { params: Promise<{ token: stri
   if (!convite || !convitePodeSubmeter(convite) || convite.colaboradorId === null) {
     return Response.json({ erro: "Link inválido ou expirado." }, { status: 404 });
   }
+
+  const bloqueio = await exigirLiberacao(convite);
+  if (bloqueio) return bloqueio;
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return Response.json({ erro: "Dados inválidos." }, { status: 400 });
   await salvarEstrangeiro(convite.colaboradorId, parsed.data);

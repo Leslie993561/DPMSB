@@ -1,3 +1,4 @@
+import { exigirLiberacao } from "@/lib/convite/liberacao";
 import { buscarConvitePorToken, convitePodeSubmeter, marcarConviteUsado } from "@/lib/db/convites";
 
 export const runtime = "nodejs";
@@ -9,6 +10,9 @@ export async function POST(_request: Request, ctx: { params: Promise<{ token: st
   if (!convite || !convitePodeSubmeter(convite) || convite.colaboradorId === null) {
     return Response.json({ erro: "Link inválido ou expirado." }, { status: 404 });
   }
+
+  const bloqueio = await exigirLiberacao(convite);
+  if (bloqueio) return bloqueio;
   await marcarConviteUsado(convite.id);
   return Response.json({ ok: true });
 }

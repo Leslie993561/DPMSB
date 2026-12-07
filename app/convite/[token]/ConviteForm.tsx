@@ -1,9 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LiberacaoEmail } from "./LiberacaoEmail";
 import { descreverErro } from "@/lib/validacao/erroCampos";
 import type { DadosEstrangeiro } from "@/lib/convite/documentos";
 import { DocumentosEtapa, type DocumentoEnviado } from "./DocumentosEtapa";
+
+/** Se a URL traz `?liberar=` (clique no e-mail), valida e tira o código da barra de endereço. `null` = pode seguir. */
+async function liberarSeVier(token: string): Promise<string | null> {
+  const liberar = new URLSearchParams(window.location.search).get("liberar");
+  if (!liberar) return null;
+  window.history.replaceState(null, "", window.location.pathname);
+  try {
+    const res = await fetch(`/api/convites/token/${token}/liberar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ liberar }),
+    });
+    if (res.ok) return null;
+    return (await res.json().catch(() => null))?.erro ?? "Link de liberação inválido ou expirado. Peça um novo.";
+  } catch {
+    return "Falha de comunicação com o servidor.";
+  }
+}
 
 const INPUT_CLASS =
   "w-full rounded border border-hairline bg-background px-2.5 py-1.5 text-[13px] text-foreground placeholder:text-foreground-muted/60";
@@ -177,7 +196,8 @@ function Campo({
 }
 
 export function ConviteForm({ token }: { token: string }) {
-  const [estado, setEstadoTela] = useState<"carregando" | "invalido" | "formulario" | "documentos" | "enviado">("carregando");
+  const [estado, setEstadoTela] = useState<"carregando" | "invalido" | "liberacao" | "formulario" | "documentos" | "enviado">("carregando");
+  const [erroLiberacao, setErroLiberacao] = useState<string | null>(null);
   const [expiraEm, setExpiraEm] = useState("");
   const [documentosIniciais, setDocumentosIniciais] = useState<DocumentoEnviado[]>([]);
   const [estrangeiroInicial, setEstrangeiroInicial] = useState<DadosEstrangeiro | null>(null);
@@ -248,8 +268,19 @@ export function ConviteForm({ token }: { token: string }) {
   const [dependentes, setDependentes] = useState<DependenteForm[]>([]);
 
   useEffect(() => {
-    fetch(`/api/convites/token/${token}`)
+    // Chegou pelo botão do e-mail (?liberar=…): troca o código por acesso e só então abre o conteúdo.
+    liberarSeVier(token)
+      .then((erroLib): Promise<Response | string> => (erroLib ? Promise.resolve(erroLib) : fetch(`/api/convites/token/${token}`)))
       .then(async (res) => {
+        if (typeof res === "string") {
+          setErroLiberacao(res);
+          setEstadoTela("liberacao");
+          return;
+        }
+        if (res.status === 401) {
+          setEstadoTela("liberacao");
+          return;
+        }
         if (!res.ok) {
           setEstadoTela("invalido");
           return;
@@ -437,6 +468,10 @@ export function ConviteForm({ token }: { token: string }) {
 
   if (estado === "carregando") {
     return <p className="py-10 text-center text-[13px] text-foreground-muted">Carregando…</p>;
+  }
+
+  if (estado === "liberacao") {
+    return <LiberacaoEmail token={token} erroInicial={erroLiberacao} />;
   }
 
   if (estado === "invalido") {

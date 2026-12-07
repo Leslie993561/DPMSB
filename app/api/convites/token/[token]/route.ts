@@ -1,3 +1,4 @@
+import { exigirLiberacao } from "@/lib/convite/liberacao";
 import { z } from "zod";
 import { buscarColaborador, atualizarColaborador, criarColaborador } from "@/lib/db/colaboradores";
 import { substituirDependentes } from "@/lib/db/colaboradorDependentes";
@@ -89,6 +90,9 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/convites/to
   if (!convite || !convitePodeAbrir(convite)) {
     return Response.json(ERRO_INVALIDO, { status: 404 });
   }
+
+  const bloqueio = await exigirLiberacao(convite);
+  if (bloqueio) return bloqueio;
 
   // Pré-cadastro: ainda não existe colaborador — devolve um formulário em branco (a pessoa preenche tudo, inclusive o nome).
   if (convite.colaboradorId === null) {
@@ -252,6 +256,9 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/convites/t
   if (!convite || !convitePodeSubmeter(convite)) {
     return Response.json(ERRO_INVALIDO, { status: 404 });
   }
+
+  const bloqueio = await exigirLiberacao(convite);
+  if (bloqueio) return bloqueio;
 
   const body = await request.json();
   const parsed = schema.safeParse(body);
