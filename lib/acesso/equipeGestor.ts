@@ -56,6 +56,27 @@ export async function podeLancarFeriasDe(colaboradorId: number): Promise<boolean
   return escopo === null || escopo.has(colaboradorId);
 }
 
+/** Como `filtrarPorEquipe`, mas no escopo de Férias: equipe do gestor MAIS ele mesmo. */
+export async function filtrarPorEquipeFerias<T>(itens: T[], idDe: (item: T) => number): Promise<T[]> {
+  const escopo = await escopoFeriasDoGestor();
+  return escopo === null ? itens : itens.filter((i) => escopo.has(idDe(i)));
+}
+
+/**
+ * Pode mexer num lançamento existente (baixa, cancelar, reverter)? Admin e
+ * gestor-editor do RH sempre; gestor comum só se o dono for da equipe dele ou ele mesmo.
+ * Lançamento inexistente passa: a própria operação responde com o erro de "não encontrado".
+ */
+export async function podeMexerNoLancamento(
+  lancamentoId: number,
+  donoDoLancamento: (id: number) => Promise<{ colaboradorId: number } | null>,
+): Promise<boolean> {
+  const escopo = await escopoFeriasDoGestor();
+  if (escopo === null) return true;
+  const dono = await donoDoLancamento(lancamentoId);
+  return dono === null || escopo.has(dono.colaboradorId);
+}
+
 /** true = vê a empresa inteira (administrador ou gestor-editor do RH); false = só a própria equipe. */
 export async function veEmpresaInteira(): Promise<boolean> {
   return (await escopoColaboradoresDoGestor()) === null;

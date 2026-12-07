@@ -498,6 +498,7 @@ export async function cancelarLancamento(lancamentoId: number, input: CancelarLa
 
 export interface LancamentoComContexto {
   lancamento: LancamentoFerias;
+  colaboradorId: number;
   colaboradorNome: string;
   colaboradorDepartamento: string | null;
 }
@@ -510,7 +511,7 @@ export interface LancamentoComContexto {
 export async function listarLancamentosAtivosComContexto(): Promise<LancamentoComContexto[]> {
   const db = await getDb();
   const resultado = await db.execute(
-    `SELECT l.*, c.nome AS colaborador_nome, c.departamento AS colaborador_departamento
+    `SELECT l.*, c.id AS colaborador_id, c.nome AS colaborador_nome, c.departamento AS colaborador_departamento
        FROM lancamentos_ferias l
        JOIN periodos_aquisitivos p ON p.id = l.periodo_aquisitivo_id
        JOIN colaboradores c ON c.id = p.colaborador_id
@@ -518,12 +519,14 @@ export async function listarLancamentosAtivosComContexto(): Promise<LancamentoCo
        ORDER BY l.data_inicio_prevista, l.data_inicio_gozo`,
   );
   const linhas = resultado.rows as unknown as (LinhaLancamento & {
+    colaborador_id: number;
     colaborador_nome: string;
     colaborador_departamento: string | null;
   })[];
 
   return linhas.map((linha) => ({
     lancamento: paraLancamento(linha),
+    colaboradorId: Number(linha.colaborador_id),
     colaboradorNome: String(linha.colaborador_nome ?? "").toUpperCase(),
     colaboradorDepartamento: linha.colaborador_departamento,
   }));

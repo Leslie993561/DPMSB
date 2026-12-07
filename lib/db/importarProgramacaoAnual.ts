@@ -43,6 +43,8 @@ function marcadorImportacao(nomeArquivo: string): string {
 export async function importarProgramacaoAnual(
   itens: LinhaProgramacaoAnual[],
   nomeArquivo: string,
+  /** Quem pode receber lançamento; `null` = qualquer um (RH). Linha de fora vira "descartada". */
+  escopo: Set<number> | null = null,
 ): Promise<ResultadoProgramacaoAnual> {
   const db = await getDb();
   const colaboradores = await listarColaboradores();
@@ -62,6 +64,10 @@ export async function importarProgramacaoAnual(
 
     if (!colaborador) {
       descartados.push({ linha, motivo: `Colaborador "${item.nomeColaborador}" não encontrado no cadastro.` });
+      continue;
+    }
+    if (escopo !== null && !escopo.has(colaborador.id)) {
+      descartados.push({ linha, motivo: `"${item.nomeColaborador}" não é da sua equipe.` });
       continue;
     }
     if (!item.aquisitivoInicio || !item.aquisitivoFim || !item.inicioFerias) {

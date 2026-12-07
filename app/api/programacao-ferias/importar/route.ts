@@ -1,5 +1,6 @@
 import { parsearPlanilha } from "@/lib/parsing/spreadsheet";
 import { converterProgramacaoAnual } from "@/lib/parsing/programacaoAnual";
+import { escopoFeriasDoGestor } from "@/lib/acesso/equipeGestor";
 import { importarProgramacaoAnual } from "@/lib/db/importarProgramacaoAnual";
 
 export const runtime = "nodejs";
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
     const buffer = await arquivo.arrayBuffer();
     const { cabecalhos, linhas } = await parsearPlanilha(buffer, arquivo.name);
     const conversao = converterProgramacaoAnual(cabecalhos, linhas);
-    const resultado = await importarProgramacaoAnual(conversao.itens, arquivo.name);
+    const resultado = await importarProgramacaoAnual(conversao.itens, arquivo.name, await escopoFeriasDoGestor());
 
     return Response.json({
       lancados: resultado.lancados,

@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ErroValidacaoFerias, darBaixa } from "@/lib/db/lancamentosFerias";
+import { podeMexerNoLancamento } from "@/lib/acesso/equipeGestor";
+import { ErroValidacaoFerias, darBaixa, donoDoLancamento } from "@/lib/db/lancamentosFerias";
 
 export const runtime = "nodejs";
 
@@ -19,6 +20,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/lancamentos
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return Response.json({ erro: "Dados inválidos", detalhes: parsed.error.issues }, { status: 400 });
+  }
+
+  if (!(await podeMexerNoLancamento(Number(id), donoDoLancamento))) {
+    return Response.json({ erro: "Colaborador fora da sua equipe." }, { status: 403 });
   }
 
   try {
