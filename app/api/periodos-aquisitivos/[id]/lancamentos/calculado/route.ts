@@ -44,6 +44,10 @@ export async function POST(
     if (err instanceof ErroValidacaoFerias) {
       return Response.json({ erro: err.message }, { status: 400 });
     }
-    throw err;
+    // Resposta sempre em JSON: um throw solto vira página de erro (HTML) e a
+    // tela só conseguia dizer "falha de comunicação".
+    console.error("[lancamento calculado] erro inesperado", err);
+    const detalhe = err instanceof Error ? err.message : String(err);
+    return Response.json({ erro: `Erro ao gravar a programação: ${detalhe}` }, { status: 500 });
   }
 }

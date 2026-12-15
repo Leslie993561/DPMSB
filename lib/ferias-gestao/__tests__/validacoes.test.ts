@@ -49,11 +49,11 @@ describe("validarNovoLancamentoCalculado", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("rejeita qualquer período com menos de 5 dias", () => {
+  it("avisa (sem bloquear) período com menos de 5 dias", () => {
     const estado = calcularEstadoPeriodo(periodoNovo, [{ dias: 14 }]);
     const r = validarNovoLancamentoCalculado(periodoNovo, estado, 4, false);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.erro).toMatch(/5 dias/);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.aviso).toMatch(/5 dias/);
   });
 
   /**
@@ -122,11 +122,11 @@ describe("validarNovoLancamentoCalculado", () => {
     expect(r.ok).toBe(true);
   });
 
-  it("rejeita o 4º período fracionado (limite de 3)", () => {
+  it("avisa (sem bloquear) o 4º período fracionado (limite de 3)", () => {
     const estado = calcularEstadoPeriodo(periodoNovo, [{ dias: 14 }, { dias: 5 }, { dias: 5 }]);
     const r = validarNovoLancamentoCalculado(periodoNovo, estado, 5, false);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.erro).toMatch(/Limite de 3/);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.aviso).toMatch(/máximo 3/);
   });
 
   it("rejeita abono se já utilizado antes", () => {

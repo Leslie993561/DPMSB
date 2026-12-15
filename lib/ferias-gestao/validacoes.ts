@@ -23,7 +23,12 @@ export interface EstadoPeriodo {
   partes: number[];
 }
 
-export type ResultadoValidacao = { ok: true } | { ok: false; erro: string };
+/**
+ * `aviso` acompanha um `ok: true`: a regra da CLT não está sendo cumprida, mas
+ * o lançamento é PLANEJAMENTO e segue liberado — a tela mostra o aviso e o
+ * Validador CLT acompanha depois. Só saldo e abono bloqueiam de fato.
+ */
+export type ResultadoValidacao = { ok: true; aviso?: string } | { ok: false; erro: string };
 
 const MAX_FRACIONAMENTOS = 3;
 const MIN_DIAS_PRIMEIRO_PERIODO = 14;
@@ -121,11 +126,11 @@ export function validarNovoLancamentoCalculado(
     return { ok: false, erro: "Informe uma quantidade de dias maior que zero." };
   }
 
+  const avisos: string[] = [];
   if (estado.fracionamentos >= MAX_FRACIONAMENTOS) {
-    return {
-      ok: false,
-      erro: `Limite de ${MAX_FRACIONAMENTOS} períodos fracionados já atingido para este período aquisitivo.`,
-    };
+    avisos.push(
+      `Este será o ${estado.fracionamentos + 1}º período do mesmo período aquisitivo; a CLT permite no máximo ${MAX_FRACIONAMENTOS} (Art. 134, §1º).`,
+    );
   }
 
   if (abonoSolicitado && periodo.abonoUtilizado) {
@@ -163,16 +168,16 @@ export function validarNovoLancamentoCalculado(
   // Só não se aplica quando o próprio saldo do período já é menor que isso,
   // caso em que nenhum lançamento seria possível.
   if (limite >= MIN_DIAS_DEMAIS_PERIODOS && diasGozo < MIN_DIAS_DEMAIS_PERIODOS) {
-    return {
-      ok: false,
-      erro: `Nenhum período pode ter menos de ${MIN_DIAS_DEMAIS_PERIODOS} dias (Art. 134, §1º CLT).`,
-    };
+    avisos.push(
+      `Nenhum período pode ter menos de ${MIN_DIAS_DEMAIS_PERIODOS} dias (Art. 134, §1º CLT).`,
+    );
   }
 
   // O período de 14+ dias (Art. 134, §1º) NÃO bloqueia o lançamento: o gestor
   // pode programar em partes e fechar a regra depois. Quem confere a regra é o
-  // Validador CLT; aqui só valem saldo, abono, mínimo de 5 dias e o limite de 3.
-  return { ok: true };
+  // Validador CLT; aqui só bloqueiam saldo e abono. Mínimo de 5 dias e limite
+  // de 3 períodos viram aviso: é planejamento, o gestor pode ajustar depois.
+  return avisos.length > 0 ? { ok: true, aviso: avisos.join(" ") } : { ok: true };
 }
 
 /**

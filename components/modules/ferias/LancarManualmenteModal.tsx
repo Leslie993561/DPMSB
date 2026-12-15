@@ -7,6 +7,7 @@ import {
   calcularEstadoPeriodo,
   tetoAbono,
   validarNovoLancamentoCalculado,
+  type ResultadoValidacao,
 } from "@/lib/ferias-gestao/validacoes";
 import { useOperador } from "@/lib/currentUser";
 import { useSessaoResumo } from "@/lib/authClient";
@@ -151,7 +152,7 @@ export function LancarManualmenteModal({
    * importada, não reescrita, para a mensagem na tela nunca divergir da regra
    * que o servidor aplica de fato. O servidor continua sendo a autoridade.
    */
-  const validacao = ((): { ok: true } | { ok: false; erro: string } | null => {
+  const validacao = ((): ResultadoValidacao | null => {
     if (!periodo || !dias) return null;
     if (!Number.isFinite(diasNum) || diasNum <= 0) {
       return {
@@ -203,9 +204,9 @@ export function LancarManualmenteModal({
           }),
         },
       );
-      const data = await res.json();
+      const data = (await res.json().catch(() => null)) as { erro?: string } | null;
       if (!res.ok) {
-        setErro(data.erro ?? "Erro ao lançar a programação.");
+        setErro(data?.erro ?? `O servidor não conseguiu gravar a programação (erro ${res.status}).`);
         return;
       }
       onSucesso();
@@ -425,6 +426,12 @@ export function LancarManualmenteModal({
               {validacao && !validacao.ok && (
                 <RiskCallout nivel="critico">{validacao.erro}</RiskCallout>
               )}
+              {/* Aviso não bloqueia: é planejamento, o lançamento segue liberado. */}
+              {validacao?.ok && validacao.aviso && (
+                <RiskCallout nivel="atencao">
+                  {validacao.aviso} Você ainda pode lançar — é só planejamento.
+                </RiskCallout>
+              )}
             </>
           )}
 
@@ -447,8 +454,8 @@ export function LancarManualmenteModal({
                 Regras aplicadas (Art. 134, §1º CLT)
               </p>
               <ul className="mt-1 list-inside list-disc text-[10.5px] text-foreground-muted">
-                <li>Cada período precisa ter no mínimo 5 dias.</li>
-                <li>No máximo 3 períodos por período aquisitivo.</li>
+                <li>Cada período deve ter no mínimo 5 dias (aviso, não bloqueia).</li>
+                <li>No máximo 3 períodos por período aquisitivo (aviso, não bloqueia).</li>
                 <li>A soma não pode passar dos dias disponíveis.</li>
               </ul>
             </div>
