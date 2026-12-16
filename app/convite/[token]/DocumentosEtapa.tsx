@@ -302,9 +302,10 @@ export function DocumentosEtapa({
         <div className="rounded-md border border-brand-primary/40 bg-brand-primary-050 px-3 py-2 text-[11.5px] text-foreground">
           <p className="font-semibold text-brand-primary-800">Conta salário no Itaú</p>
           <p className="mt-0.5">
-            Abra sua conta salário no <strong>Itaú</strong> vinculando ao CNPJ da empresa:{" "}
-            <strong className="whitespace-nowrap">{CNPJ_EMPRESA}</strong>. Você mesmo faz isso direto no banco, sem
-            precisar de carta. Depois anexe o comprovante da conta abaixo.
+            Abra sua conta salário <strong>online</strong> no <strong>Itaú</strong>, vinculando ao CNPJ da empresa:{" "}
+            <strong className="whitespace-nowrap">{CNPJ_EMPRESA}</strong>. Você mesmo faz isso pelo site ou aplicativo
+            do banco, sem precisar de carta. Se preferir ir até uma agência, avise o RH antes. Depois anexe o
+            comprovante da conta abaixo.
           </p>
         </div>
       )}
