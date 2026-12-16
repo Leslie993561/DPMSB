@@ -166,7 +166,7 @@ export function DocumentosEtapa({
     const cheio = enviados.length >= REGRAS_ANEXO.maxArquivosPorItem;
     return (
       <div
-        className={`rounded-md border px-3 py-2 ${falta ? "border-status-danger/40 bg-status-danger/5" : "border-hairline"}`}
+        className="rounded-md border border-hairline px-3 py-2"
       >
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
@@ -187,7 +187,7 @@ export function DocumentosEtapa({
             </span>
           )}
           {falta && (
-            <span className="shrink-0 text-[11px] font-semibold text-status-danger">
+            <span className="shrink-0 text-[11px] font-semibold text-foreground-muted">
               Pendente
             </span>
           )}
