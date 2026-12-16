@@ -530,13 +530,9 @@ export function ConviteForm({ token }: { token: string }) {
             </a>
           </li>
           <li className="rounded-md border border-hairline bg-surface-page px-3 py-2.5">
-            <p className="font-semibold">2. Assine o PDF pelo Gov.br</p>
+            <p className="font-semibold">2. Assine com a sua conta Gov</p>
             <p className="text-foreground-muted">
-              Acesse{" "}
-              <a href="https://assinador.iti.br" target="_blank" rel="noreferrer" className="font-medium text-brand-primary-800 underline">
-                assinador.iti.br
-              </a>{" "}
-              com a sua conta gov.br, envie o PDF e assine. Depois baixe o arquivo já assinado.
+              Acesse o site gov.br e assine o PDF com a sua conta Gov. Depois baixe o arquivo já assinado.
             </p>
           </li>
           <li className="rounded-md border border-hairline bg-surface-page px-3 py-2.5">
