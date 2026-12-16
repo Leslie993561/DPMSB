@@ -48,7 +48,6 @@ const COR = rgb(0.1, 0.15, 0.2);
  * 3 dias (art. 427 do Código Civil), condição do ASO e linha de assinatura com
  * o nome completo. A pessoa assina pelo Gov.br e devolve na 3ª etapa do link.
  *
- * O setor entra só no cadastro — o modelo da carta não o traz.
  */
 export async function gerarCartaProposta(convite: ConviteCadastro): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
@@ -114,6 +113,7 @@ export async function gerarCartaProposta(convite: ConviteCadastro): Promise<Uint
 
   const item = (rotulo: string, valor: string) => escreve(`${rotulo}: ${valor}`, { espaco: 2 });
   item("Cargo", convite.cargo ?? "");
+  item("Setor", convite.setor ?? "");
   item("Local base de atuação", convite.localBase ?? "");
   item(
     "Data de Admissão",
