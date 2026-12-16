@@ -11,7 +11,7 @@ import { DocumentoFichaExame } from "@/components/modules/sst/DocumentoFichaExam
 import type { FichaExameResumo } from "@/lib/sst/exames";
 import { cn } from "@/lib/cn";
 import { abreviarNome } from "@/lib/format";
-import { SETORES } from "@/lib/setores";
+import { SETORES, rotuloSetor } from "@/lib/setores";
 import type { DocumentoFicha, FichaResumo } from "@/lib/sst/fichas";
 import type { OrigemDocumento } from "@/lib/db/colaboradorDocumentos";
 import { descreverErro } from "@/lib/validacao/erroCampos";
@@ -2066,11 +2066,11 @@ Tem certeza que deseja excluir mesmo assim?
             {/* Setor já cadastrado que não está na lista fechada (dado legado) continua
                 aparecendo, pra abrir o formulário não trocar o valor por engano. */}
             {departamento && ![...SETORES, ...setoresExtras].includes(departamento) && (
-              <option value={departamento}>{departamento}</option>
+              <option value={departamento}>{rotuloSetor(departamento)}</option>
             )}
             {[...SETORES, ...setoresExtras].map((setor) => (
               <option key={setor} value={setor}>
-                {setor}
+                {rotuloSetor(setor)}
               </option>
             ))}
           </select>

@@ -32,9 +32,23 @@ function chaveSetor(setor: string): string {
 
 const SIGLA_POR_CHAVE = new Map(Object.entries(SIGLA_POR_SETOR).map(([nome, sigla]) => [chaveSetor(nome), sigla]));
 
+/**
+ * Setor novo cadastrado como "SIGLA, Nome completo" (ex.: "P&D, Pesquisa e Desenvolvimento"):
+ * a sigla é o que aparece nas listas e filtros; o texto inteiro continua sendo o nome gravado.
+ * Só vale para sigla em maiúsculas (letras, números e &) seguida de vírgula, ponto e vírgula ou traço.
+ */
+function siglaEmbutida(setor: string): string | null {
+  return /^([A-Z0-9&]{1,8})\s*[,;–-]\s+\S/.exec(setor.trim())?.[1] ?? null;
+}
+
 /** Retorna a sigla do setor se conhecida, senão o próprio nome (nunca esconde um setor não mapeado). */
 export function siglaSetor(setor: string): string {
-  return SIGLA_POR_SETOR[setor] ?? SIGLA_POR_CHAVE.get(chaveSetor(setor)) ?? setor;
+  return SIGLA_POR_SETOR[setor] ?? SIGLA_POR_CHAVE.get(chaveSetor(setor)) ?? siglaEmbutida(setor) ?? setor;
+}
+
+/** Texto do setor nas listas de seleção: a sigla quando o setor novo foi cadastrado com ela, senão o nome. */
+export function rotuloSetor(setor: string): string {
+  return siglaEmbutida(setor) ?? setor;
 }
 
 /**
