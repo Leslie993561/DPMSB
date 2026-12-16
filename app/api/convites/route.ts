@@ -9,6 +9,17 @@ const schema = z.object({
   // Ausente/null = pré-cadastro: ainda não existe colaborador, a própria pessoa cria o registro ao preencher o link.
   colaboradorId: z.number().int().positive().nullable().optional(),
   email: z.string().email("Informe um e-mail válido."),
+  // Dados da carta proposta: obrigatórios no link de colaborador novo (ver refine abaixo).
+  carta: z
+    .object({
+      nomeCandidato: z.string().trim().optional(),
+      cargo: z.string().trim().min(1, "Informe o cargo."),
+      setor: z.string().trim().min(1, "Informe o setor."),
+      localBase: z.string().trim().min(1, "Informe o local base de atuação."),
+      dataAdmissao: z.iso.date("Informe a data de admissão."),
+      salarioMensal: z.number().positive("Informe o salário fixo mensal."),
+    })
+    .optional(),
 });
 
 /** Só o administrador manda convite — quem decide quem entra é sempre uma pessoa, não um gestor de equipe. */
@@ -24,6 +35,10 @@ export async function POST(request: Request) {
     return Response.json({ erro: parsed.error.issues[0]?.message ?? "Dados inválidos." }, { status: 400 });
   }
 
+  if (parsed.data.colaboradorId == null && !parsed.data.carta) {
+    return Response.json({ erro: "Preencha os dados da carta proposta (cargo, setor, local, admissão e salário)." }, { status: 400 });
+  }
+
   let colaboradorId: number | null = null;
   if (parsed.data.colaboradorId != null) {
     const colaborador = await buscarColaborador(parsed.data.colaboradorId);
@@ -33,7 +48,14 @@ export async function POST(request: Request) {
     colaboradorId = colaborador.id;
   }
 
-  const convite = await criarConvite(colaboradorId, parsed.data.email);
+  const convite = await criarConvite(
+    colaboradorId,
+    parsed.data.email,
+    parsed.data.carta && {
+      ...parsed.data.carta,
+      nomeCandidato: parsed.data.carta.nomeCandidato || null,
+    },
+  );
   const url = new URL(request.url);
   const link = `${url.protocol}//${url.host}/convite/${convite.token}`;
 

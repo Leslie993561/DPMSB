@@ -28,7 +28,7 @@ export const DOCUMENTOS_PESSOAIS: DocumentoConvite[] = [
     formato: "foto",
   },
   { chave: "declaracao_escola", nome: "Declaração da escola dos filhos de 7 a 14 anos", dica: "Precisa estar com a data atual (do ano vigente)." },
-  { chave: "conta_bancaria", nome: "Conta Bancária (Bradesco)", dica: "Comprovante da conta no Bradesco (cartão ou extrato com agência e conta)." },
+  { chave: "conta_bancaria", nome: "Conta salário (Itaú)", dica: "Comprovante da conta salário no Itaú (cartão ou extrato com agência e conta)." },
   { chave: "carta_recomendacao", nome: "Carta de recomendação do último emprego" },
   { chave: "ctps", nome: "Cópia da CTPS — 1ª folha frente e verso", dica: "Anexe frente e verso em um único PDF." },
   { chave: "identidade", nome: "Identidade", dica: "Frente e verso em um único PDF." },
@@ -59,6 +59,13 @@ export const DOCUMENTOS_ESTRANGEIRO: DocumentoConvite[] = [
   { chave: "est_rne", nome: "Carteira RNE" },
 ];
 
+/** Carta proposta assinada no Gov.br — 1º item da etapa de documentos nos convites com carta. */
+export const DOCUMENTO_CARTA: DocumentoConvite = {
+  chave: "carta_proposta_assinada",
+  nome: "Carta proposta assinada (Gov.br)",
+  dica: "O mesmo PDF que você baixou na etapa 1, já assinado pelo Gov.br.",
+};
+
 /** Documentos de quem é contratado como PJ — chaves próprias, para não se misturarem com os da lista CLT. */
 export const DOCUMENTOS_PJ: DocumentoConvite[] = [
   { chave: "pj_rg", nome: "RG", dica: "Frente e verso em um único PDF." },
@@ -75,7 +82,7 @@ export const DOCUMENTOS_PJ: DocumentoConvite[] = [
 
 export type TipoContratacao = "CLT" | "PJ";
 
-export const TODOS_DOCUMENTOS: DocumentoConvite[] = [...DOCUMENTOS_PESSOAIS, ...DOCUMENTOS_ESTRANGEIRO, ...DOCUMENTOS_PJ];
+export const TODOS_DOCUMENTOS: DocumentoConvite[] = [DOCUMENTO_CARTA, ...DOCUMENTOS_PESSOAIS, ...DOCUMENTOS_ESTRANGEIRO, ...DOCUMENTOS_PJ];
 
 export function buscarDocumentoConvite(chave: string): DocumentoConvite | undefined {
   return TODOS_DOCUMENTOS.find((d) => d.chave === chave);

@@ -6,6 +6,8 @@ import {
   buscarConvitePorToken,
   convitePodeAbrir,
   convitePodeSubmeter,
+  conviteTemCarta,
+  type ConviteCadastro,
   marcarConviteAberto,
   marcarDadosEnviados,
   vincularConviteAoColaborador,
@@ -75,6 +77,18 @@ const DADOS_VAZIOS = {
   contatoEmergencia2Telefone: null,
 };
 
+/** Resumo da carta proposta para a 1ª etapa da tela (nulo em convite sem carta). */
+function resumoCarta(convite: ConviteCadastro) {
+  if (!conviteTemCarta(convite)) return null;
+  return {
+    cargo: convite.cargo,
+    setor: convite.setor,
+    localBase: convite.localBase,
+    dataAdmissao: convite.dataAdmissao,
+    salarioMensal: convite.salarioMensal,
+  };
+}
+
 /**
  * Rota pública de propósito — quem preenche não tem login no portal, o token
  * na URL é a própria credencial (como um link de redefinir senha). Por isso
@@ -97,7 +111,14 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/convites/to
   // Pré-cadastro: ainda não existe colaborador — devolve um formulário em branco (a pessoa preenche tudo, inclusive o nome).
   if (convite.colaboradorId === null) {
     await marcarConviteAberto(convite.id);
-    return Response.json({ nome: "", novo: true, etapa: "dados", expiraEm: convite.expiraEm, dados: DADOS_VAZIOS });
+    return Response.json({
+      nome: convite.nomeCandidato ?? "",
+      novo: true,
+      etapa: conviteTemCarta(convite) && !convite.cartaBaixadaEm ? "carta" : "dados",
+      carta: resumoCarta(convite),
+      expiraEm: convite.expiraEm,
+      dados: DADOS_VAZIOS,
+    });
   }
 
   const colaborador = await buscarColaborador(convite.colaboradorId);
@@ -105,8 +126,13 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/convites/to
 
   await marcarConviteAberto(convite.id);
 
-  const etapa = convite.dadosEnviadosEm ? "documentos" : "dados";
+  const etapa = convite.dadosEnviadosEm
+    ? "documentos"
+    : conviteTemCarta(convite) && !convite.cartaBaixadaEm
+      ? "carta"
+      : "dados";
   return Response.json({
+    carta: resumoCarta(convite),
     nome: colaborador.nome,
     novo: false,
     etapa,
@@ -278,10 +304,13 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/convites/t
       return Response.json({ erro: "Informe seu nome completo." }, { status: 400 });
     }
     const hoje = new Date().toISOString().slice(0, 10);
+    // Cargo, setor, admissão e salário vêm da carta proposta que o RH preencheu ao gerar o link — nunca da pessoa.
     const novo = await criarColaborador({
       nome,
-      dataAdmissao: hoje,
-      salarioBase: 0,
+      dataAdmissao: convite.dataAdmissao ?? hoje,
+      salarioBase: convite.salarioMensal ?? 0,
+      cargo: convite.cargo ?? undefined,
+      departamento: convite.setor ?? undefined,
       emailPessoal: dadosPessoais.emailPessoal ?? convite.email,
       ...dadosPessoais,
     });

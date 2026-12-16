@@ -526,6 +526,13 @@ function EnviarConviteBox({ colaboradorId }: { colaboradorId: number | null }) {
   const [copiado, setCopiado] = useState(false);
   const [enviandoEmail, setEnviandoEmail] = useState(false);
   const [envio, setEnvio] = useState<{ para: string | null; erro: string | null } | null>(null);
+  // Dados da carta proposta (só no link de colaborador novo): vão no PDF que a pessoa baixa na 1ª etapa.
+  const [nomeCandidato, setNomeCandidato] = useState("");
+  const [cargo, setCargo] = useState("");
+  const [setor, setSetor] = useState("");
+  const [localBase, setLocalBase] = useState("Lauro de Freitas");
+  const [dataAdmissao, setDataAdmissao] = useState("");
+  const [salario, setSalario] = useState("");
 
   async function gerar() {
     setErro(null);
@@ -533,12 +540,28 @@ function EnviarConviteBox({ colaboradorId }: { colaboradorId: number | null }) {
       setErro("Informe o e-mail da pessoa.");
       return;
     }
+    let carta: Record<string, unknown> | undefined;
+    if (colaboradorId === null) {
+      const salarioNum = Number(salario.replace(/\./g, "").replace(",", "."));
+      if (!cargo.trim() || !setor.trim() || !localBase.trim() || !dataAdmissao || !(salarioNum > 0)) {
+        setErro("Preencha cargo, setor, local base, data de admissão e salário: eles vão na carta proposta.");
+        return;
+      }
+      carta = {
+        nomeCandidato: nomeCandidato.trim() || undefined,
+        cargo: cargo.trim(),
+        setor: setor.trim(),
+        localBase: localBase.trim(),
+        dataAdmissao,
+        salarioMensal: salarioNum,
+      };
+    }
     setEnviando(true);
     try {
       const res = await fetch("/api/convites", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ colaboradorId, email }),
+        body: JSON.stringify({ colaboradorId, email, carta }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -576,9 +599,47 @@ function EnviarConviteBox({ colaboradorId }: { colaboradorId: number | null }) {
       </p>
       {colaboradorId === null && (
         <p className="text-[10.5px] text-foreground-muted">
-          Sem preencher nada aqui: informe o e-mail pessoal e a pessoa preenche tudo pelo link, inclusive o nome. O
-          cadastro é criado no Quadro assim que ela enviar.
+          Informe o e-mail pessoal (ou corporativo, se já for alguém de dentro) e os dados da carta proposta. A pessoa
+          segue 3 etapas pelo link: 1) baixa a carta e assina no Gov.br, 2) preenche os dados pessoais, 3) anexa os
+          documentos e devolve a carta assinada. O cadastro é criado no Quadro quando ela enviar os dados.
         </p>
+      )}
+      {colaboradorId === null && !link && (
+        <div className="grid grid-cols-2 gap-1.5">
+          <p className="col-span-2 mt-1 text-[10px] font-semibold tracking-wide text-foreground-muted uppercase">
+            Dados da carta proposta
+          </p>
+          <label className="col-span-2 flex flex-col gap-0.5 text-[10.5px] text-foreground-muted">
+            Nome do candidato (opcional)
+            <input value={nomeCandidato} onChange={(e) => setNomeCandidato(e.target.value)} className={INPUT_CLASS} />
+          </label>
+          <label className="flex flex-col gap-0.5 text-[10.5px] text-foreground-muted">
+            Cargo
+            <input value={cargo} onChange={(e) => setCargo(e.target.value)} className={INPUT_CLASS} />
+          </label>
+          <label className="flex flex-col gap-0.5 text-[10.5px] text-foreground-muted">
+            Setor
+            <input value={setor} onChange={(e) => setSetor(e.target.value)} className={INPUT_CLASS} />
+          </label>
+          <label className="col-span-2 flex flex-col gap-0.5 text-[10.5px] text-foreground-muted">
+            Local base de atuação
+            <input value={localBase} onChange={(e) => setLocalBase(e.target.value)} className={INPUT_CLASS} />
+          </label>
+          <label className="flex flex-col gap-0.5 text-[10.5px] text-foreground-muted">
+            Data de admissão
+            <input type="date" value={dataAdmissao} onChange={(e) => setDataAdmissao(e.target.value)} className={INPUT_CLASS} />
+          </label>
+          <label className="flex flex-col gap-0.5 text-[10.5px] text-foreground-muted">
+            Salário fixo mensal (R$)
+            <input
+              inputMode="decimal"
+              value={salario}
+              onChange={(e) => setSalario(e.target.value)}
+              placeholder="ex.: 3.500,00"
+              className={INPUT_CLASS}
+            />
+          </label>
+        </div>
       )}
       {link ? (
         <div className="flex flex-col gap-1">

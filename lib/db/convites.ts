@@ -18,6 +18,25 @@ export interface ConviteCadastro {
   usadoEm: string | null;
   /** 1ª etapa (dados pessoais) já enviada ao RH — o link volta direto para a etapa de documentos. */
   dadosEnviadosEm: string | null;
+  /** Dados da carta proposta (preenchidos pelo RH ao gerar o link de colaborador novo). Cargo nulo = convite sem carta. */
+  nomeCandidato: string | null;
+  cargo: string | null;
+  setor: string | null;
+  localBase: string | null;
+  dataAdmissao: string | null;
+  salarioMensal: number | null;
+  /** 1ª etapa (baixar a carta proposta) concluída. */
+  cartaBaixadaEm: string | null;
+}
+
+/** Dados da carta proposta informados pelo RH. */
+export interface DadosCarta {
+  nomeCandidato: string | null;
+  cargo: string;
+  setor: string;
+  localBase: string;
+  dataAdmissao: string;
+  salarioMensal: number;
 }
 
 interface LinhaConvite {
@@ -30,6 +49,13 @@ interface LinhaConvite {
   aberto_em: string | null;
   usado_em: string | null;
   dados_enviados_em: string | null;
+  nome_candidato: string | null;
+  cargo: string | null;
+  setor: string | null;
+  local_base: string | null;
+  data_admissao: string | null;
+  salario_mensal: number | null;
+  carta_baixada_em: string | null;
 }
 
 function paraConvite(linha: LinhaConvite): ConviteCadastro {
@@ -43,18 +69,42 @@ function paraConvite(linha: LinhaConvite): ConviteCadastro {
     abertoEm: linha.aberto_em,
     usadoEm: linha.usado_em,
     dadosEnviadosEm: linha.dados_enviados_em,
+    nomeCandidato: linha.nome_candidato,
+    cargo: linha.cargo,
+    setor: linha.setor,
+    localBase: linha.local_base,
+    dataAdmissao: linha.data_admissao,
+    salarioMensal: linha.salario_mensal === null ? null : Number(linha.salario_mensal),
+    cartaBaixadaEm: linha.carta_baixada_em,
   };
 }
 
 /** `colaboradorId: null` gera um convite de PRÉ-CADASTRO — sem ninguém existente pra vincular ainda. */
-export async function criarConvite(colaboradorId: number | null, email: string): Promise<ConviteCadastro> {
+export async function criarConvite(
+  colaboradorId: number | null,
+  email: string,
+  carta?: DadosCarta,
+): Promise<ConviteCadastro> {
   const token = randomBytes(24).toString("hex");
   const expiraEm = new Date(Date.now() + DURACAO_HORAS * 60 * 60 * 1000).toISOString();
 
   const db = await getDb();
   const resultado = await db.execute({
-    sql: `INSERT INTO convites_cadastro (colaborador_id, email, token, expira_em) VALUES (?, ?, ?, ?) RETURNING *`,
-    args: [colaboradorId, email.trim().toLowerCase(), token, expiraEm],
+    sql: `INSERT INTO convites_cadastro
+           (colaborador_id, email, token, expira_em, nome_candidato, cargo, setor, local_base, data_admissao, salario_mensal)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+    args: [
+      colaboradorId,
+      email.trim().toLowerCase(),
+      token,
+      expiraEm,
+      carta?.nomeCandidato ?? null,
+      carta?.cargo ?? null,
+      carta?.setor ?? null,
+      carta?.localBase ?? null,
+      carta?.dataAdmissao ?? null,
+      carta?.salarioMensal ?? null,
+    ],
   });
   return paraConvite(resultado.rows[0] as unknown as LinhaConvite);
 }
@@ -92,6 +142,19 @@ export async function marcarConviteAberto(id: number): Promise<void> {
     sql: "UPDATE convites_cadastro SET aberto_em = ? WHERE id = ?",
     args: [new Date().toISOString(), id],
   });
+}
+
+export async function marcarCartaBaixada(id: number): Promise<void> {
+  const db = await getDb();
+  await db.execute({
+    sql: "UPDATE convites_cadastro SET carta_baixada_em = COALESCE(carta_baixada_em, ?) WHERE id = ?",
+    args: [new Date().toISOString(), id],
+  });
+}
+
+/** A etapa da carta existe só em convite que o RH gerou com os dados dela. */
+export function conviteTemCarta(convite: ConviteCadastro): boolean {
+  return convite.cargo !== null;
 }
 
 export async function marcarDadosEnviados(id: number): Promise<void> {

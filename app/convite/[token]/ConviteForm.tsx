@@ -5,6 +5,7 @@ import { LiberacaoEmail } from "./LiberacaoEmail";
 import { descreverErro } from "@/lib/validacao/erroCampos";
 import type { DadosEstrangeiro } from "@/lib/convite/documentos";
 import { DocumentosEtapa, type DocumentoEnviado } from "./DocumentosEtapa";
+import { EtapasConvite } from "./EtapasConvite";
 
 /** Se a URL traz `?liberar=` (clique no e-mail), valida e tira o código da barra de endereço. `null` = pode seguir. */
 async function liberarSeVier(token: string): Promise<string | null> {
@@ -196,7 +197,11 @@ function Campo({
 }
 
 export function ConviteForm({ token }: { token: string }) {
-  const [estado, setEstadoTela] = useState<"carregando" | "invalido" | "liberacao" | "formulario" | "documentos" | "enviado">("carregando");
+  const [estado, setEstadoTela] = useState<"carregando" | "invalido" | "liberacao" | "carta" | "formulario" | "documentos" | "enviado">("carregando");
+  /** Convite com carta proposta: o link tem 3 etapas (carta → dados → documentos). */
+  const [comCarta, setComCarta] = useState(false);
+  const [confirmandoCarta, setConfirmandoCarta] = useState(false);
+  const [erroCarta, setErroCarta] = useState<string | null>(null);
   const [erroLiberacao, setErroLiberacao] = useState<string | null>(null);
   const [expiraEm, setExpiraEm] = useState("");
   const [documentosIniciais, setDocumentosIniciais] = useState<DocumentoEnviado[]>([]);
@@ -288,13 +293,16 @@ export function ConviteForm({ token }: { token: string }) {
         const data: {
           nome: string;
           novo: boolean;
-          etapa: "dados" | "documentos";
+          etapa: "carta" | "dados" | "documentos";
+          carta?: unknown | null;
           expiraEm: string;
           documentos?: DocumentoEnviado[];
           estrangeiro?: DadosEstrangeiro | null;
           dados: DadosPessoais;
         } = await res.json();
         setNomeColaborador(data.nome);
+        setComCarta(Boolean(data.carta));
+        if (data.novo && data.nome) setNome(data.nome);
         setVinculoOriginal(data.dados.vinculo ?? null);
         setContratacao(data.dados.vinculo === "PJ" ? "PJ" : "CLT");
         setExpiraEm(data.expiraEm);
@@ -356,7 +364,7 @@ export function ConviteForm({ token }: { token: string }) {
         setContatoEmergencia2Parentesco(d.contatoEmergencia2Parentesco ?? "");
         setContatoEmergencia1Telefone(d.contatoEmergencia1Telefone ?? "");
         setContatoEmergencia2Telefone(d.contatoEmergencia2Telefone ?? "");
-        setEstadoTela(data.etapa === "documentos" ? "documentos" : "formulario");
+        setEstadoTela(data.etapa === "documentos" ? "documentos" : data.etapa === "carta" ? "carta" : "formulario");
       })
       .catch(() => setEstadoTela("invalido"));
   }, [token]);
@@ -500,6 +508,68 @@ export function ConviteForm({ token }: { token: string }) {
     );
   }
 
+  if (estado === "carta") {
+    return (
+      <div className="flex flex-col gap-3">
+        <EtapasConvite atual="carta" comCarta />
+        <div>
+          <p className="text-[15px] font-bold text-foreground">Etapa 1 · Baixe a sua carta proposta</p>
+          <p className="mt-0.5 text-[12.5px] text-foreground-muted">
+            Antes de preencher qualquer dado, leia a proposta de trabalho e assine pelo Gov.br. É rápido — são 3 passos:
+          </p>
+        </div>
+        <ol className="flex flex-col gap-2 text-[12.5px] text-foreground">
+          <li className="rounded-md border border-hairline bg-surface-page px-3 py-2.5">
+            <p className="font-semibold">1. Baixe a carta proposta</p>
+            <a
+              href={`/api/convites/token/${token}/carta`}
+              download
+              className="mt-1.5 inline-block rounded-md bg-brand-primary px-3 py-1.5 text-[12.5px] font-semibold text-brand-white hover:bg-brand-primary-800"
+            >
+              ⬇ Baixar carta proposta (PDF)
+            </a>
+          </li>
+          <li className="rounded-md border border-hairline bg-surface-page px-3 py-2.5">
+            <p className="font-semibold">2. Assine o PDF pelo Gov.br</p>
+            <p className="text-foreground-muted">
+              Acesse{" "}
+              <a href="https://assinador.iti.br" target="_blank" rel="noreferrer" className="font-medium text-brand-primary-800 underline">
+                assinador.iti.br
+              </a>{" "}
+              com a sua conta gov.br, envie o PDF e assine. Depois baixe o arquivo já assinado.
+            </p>
+          </li>
+          <li className="rounded-md border border-hairline bg-surface-page px-3 py-2.5">
+            <p className="font-semibold">3. Guarde o PDF assinado</p>
+            <p className="text-foreground-muted">
+              Você vai devolvê-lo ao RH na <strong>etapa 3</strong>, junto com seus documentos. Nada é enviado agora.
+            </p>
+          </li>
+        </ol>
+        {erroCarta && <p className="text-[12px] text-status-danger">{erroCarta}</p>}
+        <button
+          type="button"
+          disabled={confirmandoCarta}
+          onClick={() => {
+            setErroCarta(null);
+            setConfirmandoCarta(true);
+            void fetch(`/api/convites/token/${token}/carta`, { method: "POST" })
+              .then((r) => {
+                if (!r.ok) throw new Error();
+                setEstadoTela("formulario");
+                window.scrollTo({ top: 0 });
+              })
+              .catch(() => setErroCarta("Não foi possível continuar agora. Tente de novo."))
+              .finally(() => setConfirmandoCarta(false));
+          }}
+          className="rounded-md bg-brand-primary px-4 py-2 text-[13px] font-semibold text-brand-white hover:bg-brand-primary-800 disabled:opacity-60"
+        >
+          {confirmandoCarta ? "Aguarde…" : "Já baixei a carta — ir para a etapa 2"}
+        </button>
+      </div>
+    );
+  }
+
   if (estado === "documentos") {
     return (
       <DocumentosEtapa
@@ -508,6 +578,7 @@ export function ConviteForm({ token }: { token: string }) {
         documentosIniciais={documentosIniciais}
         estrangeiroInicial={estrangeiroInicial}
         contratacao={contratacao}
+        comCarta={comCarta}
         onFinalizado={() => setEstadoTela("enviado")}
       />
     );
@@ -515,6 +586,13 @@ export function ConviteForm({ token }: { token: string }) {
 
   return (
     <form onSubmit={enviar} className="flex flex-col gap-3">
+      <EtapasConvite atual="dados" comCarta={comCarta} />
+      <div>
+        <p className="text-[15px] font-bold text-foreground">Etapa {comCarta ? 2 : 1} · Preencha seus dados pessoais</p>
+        <p className="mt-0.5 text-[12.5px] text-foreground-muted">
+          Preencha tudo e clique em &quot;Enviar ao RH&quot; no final. Em seguida você anexa os documentos.
+        </p>
+      </div>
       <div className="flex flex-col gap-1">
         <p className="text-[10.5px] font-semibold tracking-wide text-brand-primary-800 uppercase">Tipo de contratação</p>
         <div className="grid grid-cols-2 gap-2">

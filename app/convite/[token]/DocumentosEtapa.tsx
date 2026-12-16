@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { CNPJ_EMPRESA, EtapasConvite } from "./EtapasConvite";
 import {
   ACCEPT_HTML,
+  DOCUMENTO_CARTA,
   DOCUMENTOS_ESTRANGEIRO,
   DOCUMENTOS_PESSOAIS,
   DOCUMENTOS_PJ,
@@ -36,6 +38,7 @@ export function DocumentosEtapa({
   documentosIniciais,
   estrangeiroInicial,
   contratacao,
+  comCarta,
   onFinalizado,
 }: {
   token: string;
@@ -43,6 +46,8 @@ export function DocumentosEtapa({
   documentosIniciais: DocumentoEnviado[];
   estrangeiroInicial: DadosEstrangeiro | null;
   contratacao: TipoContratacao;
+  /** Convite com carta proposta: pede a carta assinada logo no topo da lista. */
+  comCarta: boolean;
   onFinalizado: () => void;
 }) {
   const [docs, setDocs] = useState<DocumentoEnviado[]>(documentosIniciais);
@@ -61,7 +66,8 @@ export function DocumentosEtapa({
   const [finalizando, setFinalizando] = useState(false);
   const [erroGeral, setErroGeral] = useState<string | null>(null);
 
-  const listaAtual = contratacao === "PJ" ? DOCUMENTOS_PJ : DOCUMENTOS_PESSOAIS;
+  const listaBase = contratacao === "PJ" ? DOCUMENTOS_PJ : DOCUMENTOS_PESSOAIS;
+  const listaAtual = comCarta ? [DOCUMENTO_CARTA, ...listaBase] : listaBase;
 
   const enviadosPorItem = (chave: string) =>
     docs.filter((d) => d.tipo === chave);
@@ -280,14 +286,28 @@ export function DocumentosEtapa({
 
   return (
     <div className="flex flex-col gap-3">
+      <EtapasConvite atual="documentos" comCarta={comCarta} />
       <div className="rounded-md border border-status-success-border bg-status-success-bg px-3 py-2">
         <p className="text-[12.5px] font-semibold text-status-success">
           ✓ Seus dados pessoais foram enviados ao RH
         </p>
         <p className="text-[11.5px] text-foreground-muted">
-          Agora anexe seus documentos pessoais abaixo.
+          Agora anexe seus documentos pessoais abaixo
+          {comCarta ? ", começando pela carta proposta já assinada no Gov.br" : ""}. Quando terminar, clique em
+          &quot;Finalizar cadastro&quot; para devolver tudo ao RH.
         </p>
       </div>
+
+      {contratacao === "CLT" && (
+        <div className="rounded-md border border-brand-primary/40 bg-brand-primary-050 px-3 py-2 text-[11.5px] text-foreground">
+          <p className="font-semibold text-brand-primary-800">Conta salário no Itaú</p>
+          <p className="mt-0.5">
+            Abra sua conta salário no <strong>Itaú</strong> vinculando ao CNPJ da empresa:{" "}
+            <strong className="whitespace-nowrap">{CNPJ_EMPRESA}</strong>. Você mesmo faz isso direto no banco, sem
+            precisar de carta. Depois anexe o comprovante da conta abaixo.
+          </p>
+        </div>
+      )}
 
       <div className="rounded-md border border-hairline bg-surface-page px-3 py-2 text-[11.5px] text-foreground-muted">
         <p className="font-semibold text-foreground">Regras para anexar</p>

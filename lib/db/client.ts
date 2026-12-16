@@ -496,6 +496,17 @@ ALTER TABLE convites_cadastro ADD CONSTRAINT convites_cadastro_colaborador_id_fk
 -- é marcado ao finalizar os documentos; "dados_enviados_em" marca a 1ª etapa.
 ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS dados_enviados_em TEXT;
 
+-- Carta proposta: o RH informa os dados ao gerar o link (colaborador novo); a pessoa
+-- baixa a carta na 1ª etapa, assina no Gov.br e devolve na 3ª. "carta_baixada_em"
+-- marca o fim da 1ª etapa. Convites antigos (cargo nulo) não têm etapa de carta.
+ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS nome_candidato TEXT;
+ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS cargo TEXT;
+ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS setor TEXT;
+ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS local_base TEXT;
+ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS data_admissao TEXT;
+ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS salario_mensal REAL;
+ALTER TABLE convites_cadastro ADD COLUMN IF NOT EXISTS carta_baixada_em TEXT;
+
 -- "tipo" = chave do item do checklist de documentos pessoais (lib/convite/documentos.ts)
 -- quando o anexo veio pelo link de auto-cadastro; null nos anexos feitos pelo RH.
 ALTER TABLE colaborador_documentos ADD COLUMN IF NOT EXISTS tipo TEXT;
