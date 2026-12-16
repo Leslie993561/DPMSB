@@ -13,6 +13,7 @@ const SIGLA_POR_SETOR: Record<string, string> = {
   Manutenção: "MNT",
   "Operações de Vendas": "OV",
   Planejamento: "PLJ",
+  "Pesquisa e Desenvolvimento": "P&D",
   "Planejamento Industrial e Operações": "PIO",
   Produção: "PRD",
   "Recursos Humanos": "RH",
@@ -48,7 +49,10 @@ export function siglaSetor(setor: string): string {
 
 /** Texto do setor nas listas de seleção: a sigla quando o setor novo foi cadastrado com ela, senão o nome. */
 export function rotuloSetor(setor: string): string {
-  return siglaEmbutida(setor) ?? setor;
+  const embutida = siglaEmbutida(setor);
+  if (embutida) return embutida;
+  // Setores da lista fixa mantêm o nome por extenso; os criados depois (ex.: Pesquisa e Desenvolvimento) saem com a sigla.
+  return SETORES.includes(setor) ? setor : siglaSetor(setor);
 }
 
 /**
