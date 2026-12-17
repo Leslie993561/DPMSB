@@ -4,8 +4,12 @@ import { carregarPdfParse } from "@/lib/parsing/carregarPdfParse";
 import { obterSessaoAtual } from "@/lib/auth/sessao";
 import { veEmpresaInteira } from "@/lib/acesso/equipeGestor";
 import { listarColaboradores } from "@/lib/db/colaboradores";
+import { lerNomesPorOcr } from "@/lib/ocr/nomesRecibos";
+import { nomeMaisParecido } from "@/lib/folha/nomeAproximado";
 
 export const runtime = "nodejs";
+// O OCR de PDF escaneado leva ~1s por página.
+export const maxDuration = 60;
 
 const TAMANHO_MAX = 50 * 1024 * 1024;
 
@@ -54,7 +58,7 @@ export async function POST(request: Request) {
   } finally {
     await parser.destroy();
   }
-  if (paginas.join("").trim().length < 20) {
+  if (!ehFerias && paginas.join("").trim().length < 20) {
     return Response.json({ erro: "Este PDF não tem camada de texto (parece digitalizado) — não dá para ler automaticamente." }, { status: 422 });
   }
 
@@ -66,6 +70,18 @@ export async function POST(request: Request) {
   const porNome = new Map<string, (typeof colaboradores)[number][]>();
   for (const c of colaboradores) porNome.set(c.chave, [...(porNome.get(c.chave) ?? []), c]);
 
+  // Recibo de férias escaneado (imagem, sem texto): lê o nome por OCR e casa com o cadastro.
+  const ocr = new Map<number, string>();
+  if (ehFerias) {
+    const semTexto = paginas.map((t, i) => (t.trim().length < 20 ? i : -1)).filter((i) => i >= 0);
+    try {
+      for (const [i, nome] of await lerNomesPorOcr(bytes, semTexto)) ocr.set(i, nome);
+    } catch (e) {
+      console.error("separar-recibos: OCR falhou", e);
+      return Response.json({ erro: "Não foi possível ler o PDF escaneado. Tente de novo ou envie o PDF original do sistema." }, { status: 422 });
+    }
+  }
+
   // Grupo = páginas consecutivas da mesma pessoa (ex.: reprocessamento no meio do mês).
   const grupos: { chave: string; nomeLido: string; paginas: number[] }[] = [];
   const naoLidas: number[] = [];
@@ -73,7 +89,10 @@ export async function POST(request: Request) {
   paginas.forEach((texto, idx) => {
     const linhas = texto.split("\n").map((l) => l.trim()).filter(Boolean);
     let nomeLido: string | null = null;
-    if (ehFerias) {
+    if (ehFerias && ocr.has(idx)) {
+      const lido = ocr.get(idx)!;
+      nomeLido = nomeMaisParecido(lido, colaboradores)?.nome ?? lido;
+    } else if (ehFerias) {
       // No recibo de férias a ordem do texto é embaralhada: usa o colaborador cujo
       // nome aparece inteiro na página (o mais longo vence, p.ex. "ANA SILVA" x "MARIA ANA SILVA").
       const textoNorm = normalizar(texto);
