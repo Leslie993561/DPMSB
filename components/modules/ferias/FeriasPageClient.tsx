@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { SepararRecibosBotao } from "@/components/modules/folha/SepararRecibosBotao";
 import { useSessaoResumo } from "@/lib/authClient";
 import { ControleDeFeriasTab } from "./ControleDeFeriasTab";
 import { PlanejamentoDeFeriasTab } from "./PlanejamentoDeFeriasTab";
@@ -94,6 +95,8 @@ export function FeriasPageClient() {
                 ))}
               </select>
             </div>
+          ) : aba === "recibos" && !souGestor ? (
+            <SepararRecibosBotao tipo="ferias" />
           ) : undefined
         }
       />

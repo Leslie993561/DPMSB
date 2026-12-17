@@ -11,7 +11,7 @@ interface Resumo {
 }
 
 /** Envia o PDF do Recibo de Pagamento e baixa um ZIP com um PDF por colaborador, nomeado com o CPF. */
-export function SepararRecibosBotao() {
+export function SepararRecibosBotao({ tipo = "pagamento" }: { tipo?: "pagamento" | "ferias" } = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [processando, setProcessando] = useState(false);
   const [resumo, setResumo] = useState<Resumo | null>(null);
@@ -24,6 +24,7 @@ export function SepararRecibosBotao() {
     try {
       const form = new FormData();
       form.append("arquivo", arquivo);
+      form.append("tipo", tipo);
       const res = await fetch("/api/folha-breakdown/separar-recibos", { method: "POST", body: form });
       if (!res.ok) {
         const j = await res.json().catch(() => null);

@@ -39,6 +39,10 @@ export async function POST(request: Request) {
   if (arquivo.type !== "application/pdf") return Response.json({ erro: "Só é permitido PDF." }, { status: 400 });
   if (arquivo.size > TAMANHO_MAX) return Response.json({ erro: "O PDF não pode passar de 50MB." }, { status: 400 });
 
+  // "pagamento" (padrão) ou "ferias": muda só como o nome é lido na página e o sufixo do arquivo.
+  const ehFerias = form.get("tipo") === "ferias";
+  const sufixo = ehFerias ? "Recibo de Férias" : "Recibo de Pagamento";
+
   const bytes = new Uint8Array(await arquivo.arrayBuffer());
 
   const { PDFParse } = await carregarPdfParse();
@@ -69,13 +73,22 @@ export async function POST(request: Request) {
   paginas.forEach((texto, idx) => {
     const linhas = texto.split("\n").map((l) => l.trim()).filter(Boolean);
     let nomeLido: string | null = null;
-    for (let i = 0; i < linhas.length; i++) {
+    if (ehFerias) {
+      // No recibo de férias a ordem do texto é embaralhada: usa o colaborador cujo
+      // nome aparece inteiro na página (o mais longo vence, p.ex. "ANA SILVA" x "MARIA ANA SILVA").
+      const textoNorm = normalizar(texto);
+      const achados = colaboradores
+        .filter((c) => c.chave.length > 8 && textoNorm.includes(c.chave))
+        .sort((a, b) => b.chave.length - a.chave.length);
+      if (achados[0]) nomeLido = achados[0].nome;
+    }
+    for (let i = 0; !ehFerias && i < linhas.length; i++) {
       if (linhas[i] === "Código" && /^\d+$/.test(linhas[i - 1] ?? "") && linhas[i + 1]) {
         nomeLido = linhas[i + 1];
         break;
       }
     }
-    if (!nomeLido) {
+    if (!nomeLido && !ehFerias) {
       // Plano B: algum colaborador cujo nome aparece inteiro na página.
       const textoNorm = normalizar(texto);
       const achados = colaboradores.filter((c) => c.chave.length > 8 && textoNorm.includes(c.chave));
@@ -117,7 +130,7 @@ export async function POST(request: Request) {
     const cpf = candidatos.length === 1 ? candidatos[0].cpf : "";
     const nomeFinal = nomeParaArquivo(candidatos[0]?.nome ?? g.nomeLido);
     if (!cpf) semCpf.push(g.nomeLido);
-    const base = `${cpf || "SEM CPF"}_${nomeFinal} - Recibo de Pagamento`;
+    const base = `${cpf || "SEM CPF"}_${nomeFinal} - ${sufixo}`;
     zip.file(unico(base), await gerar(g.paginas));
     gerados++;
   }
