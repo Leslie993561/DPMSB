@@ -127,6 +127,7 @@ export async function listarProgramacaoFerias(): Promise<ItemProgramacaoFerias[]
   }
 
   for (const linha of linhas) {
+   try {
     const colaborador = colaboradoresPorId.get(linha.colaborador_id);
     if (!colaborador) continue;
     const pj = colaborador.vinculo === "PJ";
@@ -260,6 +261,10 @@ export async function listarProgramacaoFerias(): Promise<ItemProgramacaoFerias[]
         inssPatronal: patronal,
       },
     });
+   } catch (e) {
+      // Um lançamento com dado inconsistente não pode derrubar a tela de todo mundo.
+      console.error("programacaoFerias: lançamento ignorado", linha.id, e);
+    }
   }
 
   return itens.sort((a, z) => a.dataInicio.localeCompare(z.dataInicio));

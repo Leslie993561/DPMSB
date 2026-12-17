@@ -30,14 +30,14 @@ function dataRetornoExibida(item: ItemProgramacaoFerias): string {
   if (item.dataRetorno) return item.dataRetorno;
   const d = new Date(item.dataInicio);
   d.setDate(d.getDate() + item.dias);
-  return d.toISOString().slice(0, 10);
+  return Number.isNaN(d.getTime()) ? item.dataInicio : d.toISOString().slice(0, 10);
 }
 
 /** Último dia efetivo de férias — um dia antes do retorno ao trabalho. */
 function dataFimGozoExibida(item: ItemProgramacaoFerias): string {
   const d = new Date(dataRetornoExibida(item));
   d.setDate(d.getDate() - 1);
-  return d.toISOString().slice(0, 10);
+  return Number.isNaN(d.getTime()) ? dataRetornoExibida(item) : d.toISOString().slice(0, 10);
 }
 
 /** Uma linha rótulo/valor da aba suspensa de custo. */
@@ -87,9 +87,17 @@ export function PlanejamentoDeFeriasTab({
         fetch("/api/programacao-ferias"),
         fetch("/api/lancamentos-ferias/ativos"),
       ]);
-      const [pData, lData] = await Promise.all([pRes.json(), lRes.json()]);
-      setItens(pData.itens ?? []);
-      setLancamentos(lData.lancamentos ?? []);
+      const [pData, lData] = await Promise.all([
+        pRes.json().catch(() => null),
+        lRes.json().catch(() => null),
+      ]);
+      if (!pRes.ok || !lRes.ok) {
+        setErroAcao(pData?.erro ?? lData?.erro ?? `O servidor não conseguiu carregar a programação (erro ${pRes.ok ? lRes.status : pRes.status}). Recarregue a página.`);
+      }
+      setItens(pData?.itens ?? []);
+      setLancamentos(lData?.lancamentos ?? []);
+    } catch {
+      setErroAcao("Falha de comunicação com o servidor. Recarregue a página.");
     } finally {
       setCarregando(false);
     }
@@ -228,7 +236,7 @@ export function PlanejamentoDeFeriasTab({
   // Duas somas diferentes de propósito: a coluna mostra o que os colaboradores
   // recebem (líquido do recibo) e o custo da empresa fica no rótulo de apoio,
   // porque são números que não se comparam — um inclui FGTS e INSS patronal.
-  const totalColaboradores = itensTrimestre.reduce((soma, i) => soma + (i.semSalario ? 0 : i.detalhe.liquido), 0);
+  const totalColaboradores = itensTrimestre.reduce((soma, i) => soma + (i.semSalario ? 0 : (i.detalhe?.liquido ?? 0)), 0);
   const custoTotalTrimestre = itensTrimestre.reduce((soma, i) => soma + (i.semSalario ? 0 : i.custoPrevisto), 0);
   const semSalarioTrimestre = itensTrimestre.filter((i) => i.semSalario).length;
 
