@@ -81,6 +81,17 @@ export async function POST(request: Request) {
         .filter((c) => c.chave.length > 8 && textoNorm.includes(c.chave))
         .sort((a, b) => b.chave.length - a.chave.length);
       if (achados[0]) nomeLido = achados[0].nome;
+      else {
+        // Fora do cadastro: o nome do empregado (campo "Nome do empregado") se repete na
+        // página como linha só de letras; pega o que mais aparece, ignorando empresa/rótulos.
+        const cont = new Map<string, number>();
+        for (const l of linhas) {
+          if (/^[A-ZÀ-Ú][A-ZÀ-Ú ]+$/.test(l) && l.includes(" ") && !/MSB|LTDA|RECIBO|AVISO|FÉRIAS|FERIAS|NOTIFICA|PER[IÍ]ODO|BASE|PROVENTOS|TOTAL|CIENTE|LAURO/.test(l))
+            cont.set(l, (cont.get(l) ?? 0) + 1);
+        }
+        const melhor = [...cont.entries()].filter(([, n]) => n >= 2).sort((x, y) => y[1] - x[1])[0];
+        if (melhor) nomeLido = melhor[0];
+      }
     }
     for (let i = 0; !ehFerias && i < linhas.length; i++) {
       if (linhas[i] === "Código" && /^\d+$/.test(linhas[i - 1] ?? "") && linhas[i + 1]) {
