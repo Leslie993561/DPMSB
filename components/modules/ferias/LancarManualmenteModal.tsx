@@ -22,7 +22,7 @@ const INPUT_CLASS =
 
 /** Último dia de gozo = início + dias - 1 (dias corridos). */
 function calcularRetorno(inicio: string, dias: number): string | null {
-  if (!inicio || !Number.isFinite(dias) || dias <= 0) return null;
+  if (!inicio || !Number.isFinite(dias) || dias < 0) return null;
   const d = new Date(`${inicio}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + dias);
   return d.toISOString().slice(0, 10);
@@ -143,9 +143,10 @@ export function LancarManualmenteModal({
   const diasAbonoPrevisto =
     abono && Number.isFinite(diasNum) && diasNum > 0 ? tetoAbono(diasNum) : 0;
   const diasGozoPrevisto = diasNum - diasAbonoPrevisto;
-  const dataRetorno = periodo
-    ? calcularRetorno(dataInicio, diasGozoPrevisto)
-    : null;
+  const dataRetorno =
+    periodo && diasGozoPrevisto > 0
+      ? calcularRetorno(dataInicio, diasGozoPrevisto)
+      : null;
 
   /**
    * Mesma função que a API usa para decidir (lib/ferias-gestao/validacoes) —
@@ -376,7 +377,7 @@ export function LancarManualmenteModal({
                   Último dia de férias em{" "}
                   <strong>
                     {formatarDataBr(
-                      calcularRetorno(dataInicio, diasGozoPrevisto - 1)!,
+                      calcularRetorno(dataInicio, Math.max(0, diasGozoPrevisto - 1)),
                     )}
                   </strong>{" "}
                   · retorno ao trabalho em{" "}
