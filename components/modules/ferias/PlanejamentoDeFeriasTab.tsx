@@ -194,7 +194,8 @@ export function PlanejamentoDeFeriasTab({
   }
 
   useEffect(() => {
-    void recarregar();
+    const t = setTimeout(() => void recarregar(), 0);
+    return () => clearTimeout(t);
   }, []);
 
   const itensDoAno = useMemo(() => itens.filter((i) => i.ano === ano), [itens, ano]);
