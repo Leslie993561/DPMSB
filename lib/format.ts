@@ -38,8 +38,10 @@ export function abreviarNome(nome: string): string {
 }
 
 /** Formata uma data ISO (AAAA-MM-DD) como dd/mm/aaaa. */
-export function formatarDataBr(iso: string): string {
-  const [ano, mes, dia] = iso.split("-");
+export function formatarDataBr(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const [ano, mes, dia] = String(iso).slice(0, 10).split("-");
+  if (!mes || !dia) return String(iso);
   return `${dia}/${mes}/${ano}`;
 }
 
