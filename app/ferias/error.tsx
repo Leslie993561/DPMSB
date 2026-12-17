@@ -10,6 +10,11 @@ export default function FeriasError({ error, reset }: { error: Error & { digest?
         {error.message || "Erro desconhecido"}
         {error.digest ? ` (código ${error.digest})` : ""}
       </p>
+      {error.stack && (
+        <pre className="max-h-40 overflow-auto rounded border border-hairline bg-surface-page p-2 text-left font-mono text-[10px] text-foreground-muted">
+          {error.stack.split("\n").slice(0, 6).join("\n")}
+        </pre>
+      )}
       <button type="button" onClick={reset} className="rounded bg-brand-primary px-4 py-2 text-sm font-medium text-brand-white">
         Tentar de novo
       </button>

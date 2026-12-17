@@ -3,7 +3,8 @@
 import type { ItemProgramacaoFerias } from "@/lib/db/programacaoFerias";
 import { formatarMoeda, formatarDataBr } from "@/lib/format";
 
-function competenciaLabel(dataIso: string): string {
+function competenciaLabel(dataIso: string | null | undefined): string {
+  if (!dataIso) return "—";
   const [ano, mes] = dataIso.split("-");
   return `${mes}/${ano}`;
 }
