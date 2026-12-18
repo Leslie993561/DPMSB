@@ -33,6 +33,16 @@ function nomeParaArquivo(s: string): string {
  * "CPF_NOME - Recibo de Pagamento.pdf" (CPF só com números).
  */
 export async function POST(request: Request) {
+  try {
+    return await separar(request);
+  } catch (e) {
+    console.error("separar-recibos: falha", e);
+    const detalhe = e instanceof Error ? e.message.slice(0, 300) : String(e).slice(0, 300);
+    return Response.json({ erro: `Falha ao separar o PDF: ${detalhe}` }, { status: 500 });
+  }
+}
+
+async function separar(request: Request): Promise<Response> {
   const sessao = await obterSessaoAtual();
   if (!sessao) return Response.json({ erro: "Sem permissão." }, { status: 403 });
   if (!(await veEmpresaInteira())) return Response.json({ erro: "Sem permissão." }, { status: 403 });
