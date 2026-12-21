@@ -88,7 +88,8 @@ async function separar(request: Request): Promise<Response> {
       for (const [i, nome] of await lerNomesPorOcr(bytes, semTexto)) ocr.set(i, nome);
     } catch (e) {
       console.error("separar-recibos: OCR falhou", e);
-      return Response.json({ erro: "Não foi possível ler o PDF escaneado. Tente de novo ou envie o PDF original do sistema." }, { status: 422 });
+      const motivo = e instanceof Error ? e.message.slice(0, 200) : "erro desconhecido";
+      return Response.json({ erro: `Não foi possível ler o PDF escaneado (${motivo}).` }, { status: 422 });
     }
   }
 
