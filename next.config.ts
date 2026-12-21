@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
     "/*": [
       "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs",
       "./node_modules/pdfjs-dist/build/pdf.worker.mjs",
+      // OCR dos recibos escaneados: o worker do tesseract.js é um arquivo à parte (worker_threads) e o rastreio não enxerga o que ele importa.
+      // Sem estes arquivos ele morre no início e a leitura fica muda. Fica no "/*" porque a chave da rota específica não pegava na Vercel.
+      "./node_modules/tesseract.js/**/*",
+      "./node_modules/tesseract.js-core/**/*",
+      "./node_modules/@tesseract.js-data/eng/4.0.0_best_int/**/*",
+      ...["bmp-js", "idb-keyval", "is-url", "node-fetch", "whatwg-url", "tr46", "webidl-conversions", "opencollective-postinstall", "regenerator-runtime", "wasm-feature-detect", "zlibjs"].map((p) => `./node_modules/${p}/**/*`),
     ],
     // OCR dos recibos escaneados: worker, núcleo WASM e o idioma carregados em tempo de execução.
     "/api/folha-breakdown/separar-recibos": [
