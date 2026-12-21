@@ -4,6 +4,7 @@ import { carregarPdfParse } from "@/lib/parsing/carregarPdfParse";
 import { obterSessaoAtual } from "@/lib/auth/sessao";
 import { veEmpresaInteira } from "@/lib/acesso/equipeGestor";
 import { listarColaboradores } from "@/lib/db/colaboradores";
+import { comLimite } from "@/lib/comLimite";
 import { lerNomesPorOcr } from "@/lib/ocr/nomesRecibos";
 import { nomeMaisParecido } from "@/lib/folha/nomeAproximado";
 
@@ -43,9 +44,9 @@ export async function POST(request: Request) {
 }
 
 async function separar(request: Request): Promise<Response> {
-  const sessao = await obterSessaoAtual();
+  const sessao = await comLimite(obterSessaoAtual(), 10000, "verificar sessão");
   if (!sessao) return Response.json({ erro: "Sem permissão." }, { status: 403 });
-  if (!(await veEmpresaInteira())) return Response.json({ erro: "Sem permissão." }, { status: 403 });
+  if (!(await comLimite(veEmpresaInteira(), 10000, "verificar permissão"))) return Response.json({ erro: "Sem permissão." }, { status: 403 });
 
   const form = await request.formData();
   const arquivo = form.get("arquivo");
@@ -59,20 +60,20 @@ async function separar(request: Request): Promise<Response> {
 
   const bytes = new Uint8Array(await arquivo.arrayBuffer());
 
-  const { PDFParse } = await carregarPdfParse();
+  const { PDFParse } = await comLimite(carregarPdfParse(), 10000, "carregar leitor de PDF");
   const parser = new PDFParse({ data: bytes.slice() });
   let paginas: string[];
   try {
-    const r = await parser.getText();
+    const r = await comLimite(parser.getText(), 15000, "ler texto do PDF");
     paginas = (r.pages ?? []).map((p: { text: string }) => p.text ?? "");
   } finally {
-    await parser.destroy();
+    await comLimite(parser.destroy(), 5000, "fechar leitor de PDF").catch(() => {});
   }
   if (!ehFerias && paginas.join("").trim().length < 20) {
     return Response.json({ erro: "Este PDF não tem camada de texto (parece digitalizado) — não dá para ler automaticamente." }, { status: 422 });
   }
 
-  const colaboradores = (await listarColaboradores()).map((c) => ({
+  const colaboradores = (await comLimite(listarColaboradores(), 15000, "consultar colaboradores")).map((c) => ({
     nome: c.nome,
     chave: normalizar(c.nome),
     cpf: (c.cpf ?? "").replace(/\D/g, ""),

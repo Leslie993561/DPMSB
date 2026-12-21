@@ -1,6 +1,7 @@
 import "server-only";
 import path from "node:path";
 import { carregarPdfjs } from "@/lib/parsing/carregarPdfParse";
+import { comLimite } from "@/lib/comLimite";
 
 /**
  * Lê, por OCR, o nome do campo "Nome do empregado" de cada página indicada de um
@@ -9,15 +10,6 @@ import { carregarPdfjs } from "@/lib/parsing/carregarPdfParse";
  * ler a página inteira. O resultado pode ter letras trocadas: quem chama deve
  * casar com o cadastro por semelhança.
  */
-/** Rejeita com o nome da etapa se ela não terminar a tempo (worker que não sobe fica mudo e pendura a requisição). */
-function comLimite<T>(p: Promise<T>, ms: number, etapa: string): Promise<T> {
-  let t: ReturnType<typeof setTimeout>;
-  const limite = new Promise<never>((_, rej) => {
-    t = setTimeout(() => rej(new Error(`OCR travou na etapa "${etapa}" (>${ms / 1000}s)`)), ms);
-  });
-  return Promise.race([p, limite]).finally(() => clearTimeout(t));
-}
-
 export async function lerNomesPorOcr(bytes: Uint8Array, paginas: number[]): Promise<Map<number, string>> {
   const resultado = new Map<number, string>();
   if (paginas.length === 0) return resultado;
