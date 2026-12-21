@@ -19,12 +19,16 @@ export async function lerNomesPorOcr(bytes: Uint8Array, paginas: number[]): Prom
   const pdfjs = await carregarPdfjs();
   const doc = await comLimite(pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: true }).promise, 15000, "abrir PDF");
 
+  const progresso: string[] = [];
   const worker = await comLimite(createWorker("eng", 1, {
-    errorHandler: (e: unknown) => console.error("ocr worker erro", e),
+    logger: (m: { status: string; progress: number }) => { progresso.push(`${m.status} ${Math.round(m.progress * 100)}%`); },
+    errorHandler: (e: unknown) => { progresso.push(`erro: ${String(e).slice(0, 120)}`); console.error("ocr worker erro", e); },
     langPath: path.join(process.cwd(), "node_modules", "@tesseract.js-data", "eng", "4.0.0_best_int"),
     gzip: true,
     cacheMethod: "none",
-  }), 20000, "iniciar OCR");
+  }), 25000, "iniciar OCR").catch((e) => {
+    throw new Error(`${e instanceof Error ? e.message : e}; último progresso: ${progresso.slice(-3).join(" | ") || "nenhum"}`);
+  });
   try {
     await worker.setParameters({
       tessedit_pageseg_mode: PSM.SINGLE_LINE,
