@@ -93,9 +93,8 @@ export function ColaboradorPerfilModal({
               <div className="truncate pr-8 text-[19px] font-bold tracking-wide text-brand-white uppercase">
                 {colaborador.nome}
               </div>
-              <div className="mt-0.5 text-[12px] text-brand-surface">{colaborador.cargo ?? "—"}</div>
-              <div className="flex items-center gap-2 text-[12px] text-brand-surface">
-                <span>{colaborador.departamento ?? "—"}</span>
+              <div className="mt-0.5 flex items-center gap-2 text-[12px] text-brand-surface">
+                <span>{[colaborador.cargo, colaborador.departamento].filter(Boolean).join(" ") || "—"}</span>
                 {!somenteLeitura && !desligado && <LinkAutocadastro colaborador={colaborador} />}
               </div>
               <div className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-3">
