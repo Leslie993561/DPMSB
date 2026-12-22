@@ -314,7 +314,7 @@ export function LancarManualmenteModal({
                     {formatarDataBr(p.aquisitivoInicio)} –{" "}
                     {formatarDataBr(p.aquisitivoFim)} · {p.diasRestantes} dia(s)
                     disponível(is)
-                    {p.aquisitivoFim.slice(0, 10) > hojeIso ? " (não disponível)" : ""}
+                    {p.aquisitivoFim.slice(0, 10) > hojeIso ? " (em aquisição · programação antecipada)" : ""}
                   </option>
                 ))}
               </select>
@@ -371,6 +371,13 @@ export function LancarManualmenteModal({
                   />
                 </label>
               </div>
+
+              {dataInicio && dataInicio < periodo.concessivoInicio.slice(0, 10) && (
+                <p className="rounded bg-status-danger-bg px-2.5 py-1.5 text-[11px] text-status-danger">
+                  <strong>Férias antecipadas:</strong> a data é anterior ao período concessivo (que começa em{" "}
+                  {formatarDataBr(periodo.concessivoInicio)}). Pode programar normalmente — é planejamento.
+                </p>
+              )}
 
               {dataRetorno && validacao?.ok && (
                 <p className="text-[11.5px] text-foreground-muted">

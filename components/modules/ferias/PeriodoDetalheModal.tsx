@@ -417,6 +417,12 @@ function FormularioProgramar({
           <input type="date" value={dataInicio} onChange={(e) => setDataInicio(e.target.value)} className={INPUT_CLASS} />
         </label>
       </div>
+      {dataInicio && dataInicio < periodo.concessivoInicio.slice(0, 10) && (
+        <p className="rounded-md bg-status-danger-bg px-3 py-2 text-xs text-status-danger">
+          <strong>Férias antecipadas:</strong> a data é anterior ao período concessivo (que começa em{" "}
+          {formatarDataBr(periodo.concessivoInicio)}). Pode programar normalmente — é planejamento.
+        </p>
+      )}
       <label className="flex items-start gap-2 text-sm text-foreground-muted">
         <input
           type="checkbox"

@@ -526,7 +526,7 @@ export function ControleDeFeriasTab({
                           colaboradorId: e.colaboradorId,
                           colaboradorNome: e.colaboradorNome,
                           colaboradorDepartamento: e.colaboradorDepartamento,
-                          periodo: null,
+                          periodo: e.periodo,
                         })
                       }
                     />

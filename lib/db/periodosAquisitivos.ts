@@ -443,6 +443,12 @@ export interface PeriodoEmCurso {
    * reconhece.
    */
   janela: JanelaEmCurso | null;
+  /**
+   * Período em curso gravado no banco (nulo quando é só projeção pela admissão).
+   * É ele que permite ao gestor/RH PROGRAMAR de forma antecipada: a programação
+   * é planejamento e pode ser lançada já, para dentro do período concessivo.
+   */
+  periodo: PeriodoAquisitivoAberto | null;
 }
 
 /** Compara nomes ignorando acento, caixa e espaço sobrando (o cadastro tem nome com espaço à frente). */
@@ -550,7 +556,7 @@ export async function listarPeriodosEmCurso(base?: BaseControle): Promise<Period
     // Sem período do DP e fora da lista de projeção: a pessoa continua na
     // tabela, mas sem datas. É a linha que o DP ainda não tem como respaldar.
     if (!doDp && !PROJETAR_PELA_ADMISSAO.has(normalizarNome(colaborador.nome))) {
-      emCurso.push({ ...identificacao, janela: null });
+      emCurso.push({ ...identificacao, janela: null, periodo: null });
       continue;
     }
 
@@ -583,6 +589,7 @@ export async function listarPeriodosEmCurso(base?: BaseControle): Promise<Period
         diasAcumulados: Math.round((mesesCompletos(periodo.inicio, hoje) / 12) * diasDireito * 10) / 10,
         derivado,
       },
+      periodo: doDp ? enriquecerPeriodo(doDp, colaborador, hoje, lancamentosPorPeriodo.get(doDp.id) ?? []) : null,
     });
   }
 
