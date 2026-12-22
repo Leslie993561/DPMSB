@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Colaborador } from "@/lib/db/colaboradores";
 import { formatarDataBr } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -214,8 +215,23 @@ export function ColaboradorPerfilModal({
  */
 function LinkAutocadastro({ colaborador }: { colaborador: Colaborador }) {
   const [aberto, setAberto] = useState(false);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const botaoRef = useRef<HTMLButtonElement>(null);
   const [carregando, setCarregando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
+
+  // O popover vai para o <body> (portal) para não ser cortado pelo overflow-hidden do modal.
+  function abrirFechar() {
+    if (!aberto && botaoRef.current) {
+      const r = botaoRef.current.getBoundingClientRect();
+      const largura = 288; // w-72
+      setPos({
+        top: r.bottom + 8,
+        left: Math.max(8, Math.min(r.right - largura, window.innerWidth - largura - 8)),
+      });
+    }
+    setAberto((v) => !v);
+  }
   const emails = [colaborador.emailPessoal, colaborador.email].filter((e): e is string => Boolean(e?.trim()));
 
   async function gerar(): Promise<{ link: string; token: string } | null> {
@@ -267,8 +283,9 @@ function LinkAutocadastro({ colaborador }: { colaborador: Colaborador }) {
   return (
     <div className="relative">
       <button
+        ref={botaoRef}
         type="button"
-        onClick={() => setAberto((v) => !v)}
+        onClick={abrirFechar}
         title="Link de autocadastro dos dados pessoais"
         aria-label="Link de autocadastro dos dados pessoais"
         className="flex h-5 w-5 items-center justify-center rounded-full border border-brand-surface/60 text-brand-white transition-colors hover:bg-white/15"
@@ -277,10 +294,13 @@ function LinkAutocadastro({ colaborador }: { colaborador: Colaborador }) {
           <path d="M5 3.5v13L16.5 10 5 3.5Z" />
         </svg>
       </button>
-      {aberto && (
+      {aberto && createPortal(
         <>
-          <div className="fixed inset-0 z-10" onClick={() => setAberto(false)} />
-          <div className="absolute top-full left-0 z-20 mt-2 w-72 rounded-md border border-hairline bg-background p-3 text-[11.5px] text-foreground shadow-drawer">
+          <div className="fixed inset-0 z-[60]" onClick={() => setAberto(false)} />
+          <div
+            style={{ top: pos.top, left: pos.left }}
+            className="fixed z-[70] w-72 rounded-md border border-hairline bg-background p-3 text-[11.5px] text-foreground shadow-drawer"
+          >
             <p className="font-semibold text-brand-primary-800 uppercase">Autocadastro (dados pessoais)</p>
             <p className="mt-1 text-foreground-muted">
               {emails.length
@@ -311,7 +331,8 @@ function LinkAutocadastro({ colaborador }: { colaborador: Colaborador }) {
               <p className={cn("mt-2", aviso.tipo === "ok" ? "text-status-success" : "text-status-danger")}>{aviso.texto}</p>
             )}
           </div>
-        </>
+        </>,
+        document.body,
       )}
     </div>
   );
