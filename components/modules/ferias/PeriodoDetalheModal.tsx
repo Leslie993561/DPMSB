@@ -222,6 +222,9 @@ export function PeriodoDetalheModal({
                         <td className="px-3 py-2 whitespace-nowrap text-foreground">
                           {f.inicio ? formatarDataBr(f.inicio) : "—"}
                           {f.fim ? ` – ${formatarDataBr(f.fim)}` : ""}
+                          {f.status !== "cancelada" && f.inicio && f.inicio.slice(0, 10) < per.concessivoInicio.slice(0, 10) && (
+                            <AvisoAntecipada concessivoInicio={formatarDataBr(per.concessivoInicio)} />
+                          )}
                           {f.abonoInicio && (
                             <span className="block text-[10px] text-foreground-muted">
                               abono {formatarDataBr(f.abonoInicio)}
@@ -318,6 +321,30 @@ export function PeriodoDetalheModal({
         )}
       </div>
     </Modal>
+  );
+}
+
+/**
+ * "!" vermelho nas férias que começam ANTES do período concessivo do seu
+ * aquisitivo (ou seja, antecipadas). Passar o mouse mostra o aviso; clicar
+ * abre/fecha o mesmo texto embaixo (serve no celular, onde não há hover).
+ */
+function AvisoAntecipada({ concessivoInicio }: { concessivoInicio: string }) {
+  const [aberto, setAberto] = useState(false);
+  const texto = `Férias antecipadas: começam antes do período concessivo (que só inicia em ${concessivoInicio}).`;
+  return (
+    <>
+      <button
+        type="button"
+        title={texto}
+        aria-label="Férias antecipadas"
+        onClick={() => setAberto((v) => !v)}
+        className="ml-1.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-status-danger align-middle text-[10px] leading-none font-bold text-brand-white"
+      >
+        !
+      </button>
+      {aberto && <span className="block max-w-[16rem] text-[10px] whitespace-normal text-status-danger">{texto}</span>}
+    </>
   );
 }
 
