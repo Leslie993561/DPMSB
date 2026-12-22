@@ -7,8 +7,9 @@ import { cn } from "@/lib/cn";
 import { ColaboradorForm, DocumentosColaboradorPanel, type AcoesColaboradorForm } from "./ColaboradorForm";
 import { ColaboradorDetalheLeitura } from "./ColaboradorDetalheLeitura";
 import { FotoPerfil } from "./FotoPerfil";
+import { FeriasColaboradorPanel } from "./FeriasColaboradorPanel";
 
-type Aba = "dados" | "documentos" | "treinamentos" | "movimentacao";
+type Aba = "dados" | "documentos" | "ferias" | "treinamentos" | "movimentacao";
 
 /**
  * Abas do perfil. Treinamentos e Movimentação ficam PAUSADAS de propósito
@@ -19,6 +20,7 @@ type Aba = "dados" | "documentos" | "treinamentos" | "movimentacao";
 const ABAS: { id: Aba; label: string; ativa: boolean }[] = [
   { id: "dados", label: "Dados", ativa: true },
   { id: "documentos", label: "Documentos", ativa: true },
+  { id: "ferias", label: "Férias", ativa: true },
   { id: "treinamentos", label: "Treinamentos", ativa: false },
   { id: "movimentacao", label: "Movimentação", ativa: false },
 ];
@@ -189,6 +191,7 @@ export function ColaboradorPerfilModal({
           ) : (
             aba === "dados" && <ColaboradorDetalheLeitura colaborador={colaborador} />
           )}
+          {aba === "ferias" && <FeriasColaboradorPanel colaboradorId={colaborador.id} />}
           {aba === "documentos" && !somenteLeitura && (
             <DocumentosColaboradorPanel
               colaboradorId={colaborador.id}

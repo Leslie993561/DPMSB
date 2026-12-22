@@ -329,7 +329,7 @@ export function PeriodoDetalheModal({
  * aquisitivo (ou seja, antecipadas). Passar o mouse mostra o aviso; clicar
  * abre/fecha o mesmo texto embaixo (serve no celular, onde não há hover).
  */
-function AvisoAntecipada({ concessivoInicio }: { concessivoInicio: string }) {
+export function AvisoAntecipada({ concessivoInicio }: { concessivoInicio: string }) {
   const [aberto, setAberto] = useState(false);
   const texto = `Férias antecipadas: começam antes do período concessivo (que só inicia em ${concessivoInicio}).`;
   return (
