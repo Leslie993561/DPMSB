@@ -7,12 +7,11 @@ import { FilterChip } from "@/components/shared/FilterChip";
 import { Drawer } from "@/components/shared/Drawer";
 import { BotaoPrimario } from "@/components/shared/PageHeader";
 import { ColaboradorForm } from "./ColaboradorForm";
-import { ColaboradorDetalheLeitura } from "./ColaboradorDetalheLeitura";
+import { ColaboradorPerfilModal } from "./ColaboradorPerfilModal";
 import { ColaboradoresTable } from "./ColaboradoresTable";
 import { ImportarColaboradoresPanel } from "./ImportarColaboradoresPanel";
 import { OrganogramaTab } from "./OrganogramaTab";
 import { FotosGaleria } from "./FotosGaleria";
-import { FotoPerfil } from "./FotoPerfil";
 import { siglaSetor } from "@/lib/setores";
 
 /** Valor sentinela de `filtroPrincipal` para o filtro "Desl" — não é um nome de departamento real. */
@@ -238,44 +237,40 @@ export function ColaboradoresPageClient() {
         </>
       )}
 
+      {drawer !== "fechado" && drawer !== "novo" && (
+        <ColaboradorPerfilModal
+          key={drawer.id}
+          colaborador={drawer}
+          colaboradores={colaboradores}
+          somenteLeitura={somenteLeitura}
+          onFechar={() => setDrawer("fechado")}
+          onSalvo={() => {
+            setDrawer("fechado");
+            void recarregar();
+          }}
+        />
+      )}
+
       <Drawer
-        aberto={drawer !== "fechado"}
+        aberto={drawer === "novo"}
         onFechar={() => setDrawer("fechado")}
         icone={
           <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
             <path d="M7 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5 7c0-2.76 2.24-5 5-5s5 2.24 5 5v1H2v-1Zm13-4h1.5v-2H15v-1.5h-1.5V10H12v1.5h-1.5v2H12V15h1.5v-2H15Z" />
           </svg>
         }
-        avatar={
-          drawer !== "fechado" && drawer !== "novo" ? (
-            <FotoPerfil key={drawer.id} colaboradorId={drawer.id} nome={drawer.nome} somenteLeitura={somenteLeitura} />
-          ) : undefined
-        }
-        titulo={
-          drawer !== "fechado" && drawer !== "novo"
-            ? somenteLeitura
-              ? "Dados do colaborador"
-              : "Editar colaborador"
-            : "Adicionar colaborador"
-        }
-        subtitulo={
-          drawer !== "fechado" && drawer !== "novo" ? `${drawer.nome} · ${drawer.cargo ?? "—"}` : undefined
-        }
+        titulo="Adicionar colaborador"
       >
-        {drawer !== "fechado" &&
-          (somenteLeitura && drawer !== "novo" ? (
-            <ColaboradorDetalheLeitura colaborador={drawer} />
-          ) : (
-            <ColaboradorForm
-              colaboradores={colaboradores}
-              colaboradorEditando={drawer === "novo" ? undefined : drawer}
-              onCancelar={() => setDrawer("fechado")}
-              onSalvo={() => {
-                setDrawer("fechado");
-                void recarregar();
-              }}
-            />
-          ))}
+        {drawer === "novo" && (
+          <ColaboradorForm
+            colaboradores={colaboradores}
+            onCancelar={() => setDrawer("fechado")}
+            onSalvo={() => {
+              setDrawer("fechado");
+              void recarregar();
+            }}
+          />
+        )}
       </Drawer>
     </div>
   );

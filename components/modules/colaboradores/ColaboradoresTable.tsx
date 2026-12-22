@@ -407,7 +407,14 @@ export function ColaboradoresTable({
                   <FotoRedonda id={c.id} nome={c.nome} versao={fotos[c.id]} />
                 </td>
                 <td className="px-3 py-1">
-                  <div className="font-medium text-foreground uppercase">{c.nome}</div>
+                  <button
+                    type="button"
+                    onClick={() => onEditar(c)}
+                    title="Abrir perfil completo"
+                    className="text-left font-medium text-foreground uppercase hover:text-brand-primary hover:underline"
+                  >
+                    {c.nome}
+                  </button>
                   <div className="text-[10px] text-foreground-muted">
                     {c.cargo ?? "—"} · {c.departamento ?? "—"}
                   </div>

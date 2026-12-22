@@ -204,9 +204,16 @@ export async function enviarEmailConvite(
   }
 
   const link = `${origem}/convite/${convite.token}`;
+  // Colaborador já cadastrado: vai para o e-mail pessoal E o profissional (qualquer um que abrir serve).
+  const destinos = new Set<string>([convite.email]);
+  if (convite.colaboradorId !== null) {
+    const { buscarColaborador } = await import("./colaboradores");
+    const c = await buscarColaborador(convite.colaboradorId);
+    for (const e of [c?.emailPessoal, c?.email]) if (e?.trim()) destinos.add(e.trim().toLowerCase());
+  }
   try {
-    await enviarEmail(emailConvite(convite.email, link));
-    return { emailEnviadoPara: convite.email, erroEmail: null };
+    for (const destino of destinos) await enviarEmail(emailConvite(destino, link));
+    return { emailEnviadoPara: [...destinos].join(" e "), erroEmail: null };
   } catch (erro) {
     return {
       emailEnviadoPara: null,

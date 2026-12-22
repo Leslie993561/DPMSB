@@ -8,7 +8,8 @@ export const runtime = "nodejs";
 const schema = z.object({
   // Ausente/null = pré-cadastro: ainda não existe colaborador, a própria pessoa cria o registro ao preencher o link.
   colaboradorId: z.number().int().positive().nullable().optional(),
-  email: z.string().email("Informe um e-mail válido."),
+  // Opcional quando já existe colaborador: usa o e-mail pessoal ou profissional que está no cadastro.
+  email: z.string().email("Informe um e-mail válido.").optional(),
   // Dados da carta proposta: obrigatórios no link de colaborador novo (ver refine abaixo).
   carta: z
     .object({
@@ -40,17 +41,24 @@ export async function POST(request: Request) {
   }
 
   let colaboradorId: number | null = null;
+  let emailCadastro: string | null = null;
   if (parsed.data.colaboradorId != null) {
     const colaborador = await buscarColaborador(parsed.data.colaboradorId);
     if (!colaborador) {
       return Response.json({ erro: "Colaborador não encontrado." }, { status: 404 });
     }
     colaboradorId = colaborador.id;
+    emailCadastro = colaborador.emailPessoal || colaborador.email || null;
+  }
+
+  const emailConvite = parsed.data.email ?? emailCadastro;
+  if (!emailConvite) {
+    return Response.json({ erro: "Informe o e-mail da pessoa." }, { status: 400 });
   }
 
   const convite = await criarConvite(
     colaboradorId,
-    parsed.data.email,
+    emailConvite,
     parsed.data.carta && {
       ...parsed.data.carta,
       nomeCandidato: parsed.data.carta.nomeCandidato || null,

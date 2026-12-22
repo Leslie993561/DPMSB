@@ -59,14 +59,14 @@ function RetratoInterno({ id, nome, versao, tamanho }: { id: number; nome: strin
  * Avatar do cabeçalho da edição do colaborador: a foto ao lado do nome e, discreto,
  * o lápis que abre a janela para trocar a foto e cadastrar outras (familiares).
  */
-export function FotoPerfil({ colaboradorId, nome, somenteLeitura }: { colaboradorId: number; nome: string; somenteLeitura: boolean }) {
+export function FotoPerfil({ colaboradorId, nome, somenteLeitura, tamanho = 36 }: { colaboradorId: number; nome: string; somenteLeitura: boolean; tamanho?: number }) {
   const [versao, setVersao] = useState(() => Date.now());
   const [aberto, setAberto] = useState(false);
 
   return (
     <>
       <div className="relative shrink-0">
-        <Retrato id={colaboradorId} nome={nome} versao={versao} tamanho={36} />
+        <Retrato id={colaboradorId} nome={nome} versao={versao} tamanho={tamanho} />
         {!somenteLeitura && (
           <button
             type="button"

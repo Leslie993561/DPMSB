@@ -428,7 +428,7 @@ function formatarCnpjDigitado(valor: string): string {
     .replace(/(\d{4})(\d)/, "$1-$2");
 }
 
-function DocumentosColaboradorPanel({
+export function DocumentosColaboradorPanel({
   colaboradorId,
   nome,
   cargo,
@@ -717,12 +717,14 @@ interface Props {
   colaboradorEditando?: Colaborador;
   onSalvo: () => void;
   onCancelar: () => void;
+  /** Dentro do modal de perfil: Documentos e link de autocadastro vivem no cabeçalho/abas do modal, não aqui. */
+  modoPerfil?: boolean;
 }
 
 const DOCS_RESCISAO = ["TRCT", "FGTS", "RSD"] as const;
 type DocRescisao = (typeof DOCS_RESCISAO)[number];
 
-export function ColaboradorForm({ colaboradores, colaboradorEditando, onSalvo, onCancelar }: Props) {
+export function ColaboradorForm({ colaboradores, colaboradorEditando, onSalvo, onCancelar, modoPerfil = false }: Props) {
   const [setoresExtras, setSetoresExtras] = useState<string[]>([]);
   useEffect(() => {
     void fetch("/api/setores")
@@ -1413,18 +1415,20 @@ Tem certeza que deseja excluir mesmo assim?
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
       {editando && (
         <div className="flex items-stretch divide-x divide-hairline overflow-hidden rounded border border-hairline bg-surface-page dark:divide-brand-neutral/30 dark:border-brand-neutral/30">
-          <button
-            type="button"
-            onClick={() => setMostrarDocumentos((v) => !v)}
-            className={cn(
-              "flex-1 px-2 py-1 text-left text-[10.5px] font-medium transition-colors",
-              mostrarDocumentos
-                ? "bg-brand-primary-100 text-brand-primary-800"
-                : "text-foreground-muted hover:bg-background hover:text-brand-primary",
-            )}
-          >
-            📄 Documentos
-          </button>
+          {!modoPerfil && (
+            <button
+              type="button"
+              onClick={() => setMostrarDocumentos((v) => !v)}
+              className={cn(
+                "flex-1 px-2 py-1 text-left text-[10.5px] font-medium transition-colors",
+                mostrarDocumentos
+                  ? "bg-brand-primary-100 text-brand-primary-800"
+                  : "text-foreground-muted hover:bg-background hover:text-brand-primary",
+              )}
+            >
+              📄 Documentos
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setMostrarChecklist((v) => !v)}
@@ -1473,7 +1477,7 @@ Tem certeza que deseja excluir mesmo assim?
         />
       )}
 
-      {!desligado && <EnviarConviteBox colaboradorId={editando ? editando.id : null} />}
+      {!desligado && !modoPerfil && <EnviarConviteBox colaboradorId={editando ? editando.id : null} />}
 
       {desligado && (
         <div className="flex flex-col gap-2 rounded border border-status-danger-border bg-status-danger-bg p-2">
