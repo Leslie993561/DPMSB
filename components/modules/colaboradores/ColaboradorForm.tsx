@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useImperativeHandle, useState } from "react";
 import type { Colaborador, DeficienteStatus, RateioD365, SexoColaborador, TipoTransporte, Vinculo } from "@/lib/db/colaboradores";
 import type { SexoDependente } from "@/lib/db/colaboradorDependentes";
 import { RiskCallout } from "@/components/shared/RiskCallout";
@@ -711,6 +711,11 @@ function EnviarConviteBox({ colaboradorId }: { colaboradorId: number | null }) {
   );
 }
 
+export interface AcoesColaboradorForm {
+  desligar: () => void;
+  excluir: () => void;
+}
+
 interface Props {
   colaboradores: Colaborador[];
   /** Presente = edição de um colaborador existente; ausente = cadastro novo. */
@@ -719,12 +724,14 @@ interface Props {
   onCancelar: () => void;
   /** Dentro do modal de perfil: Documentos e link de autocadastro vivem no cabeçalho/abas do modal, não aqui. */
   modoPerfil?: boolean;
+  /** Permite ao modal de perfil (menu ⋮) acionar Desligar/Excluir do formulário. */
+  acoesRef?: React.Ref<AcoesColaboradorForm>;
 }
 
 const DOCS_RESCISAO = ["TRCT", "FGTS", "RSD"] as const;
 type DocRescisao = (typeof DOCS_RESCISAO)[number];
 
-export function ColaboradorForm({ colaboradores, colaboradorEditando, onSalvo, onCancelar, modoPerfil = false }: Props) {
+export function ColaboradorForm({ colaboradores, colaboradorEditando, onSalvo, onCancelar, modoPerfil = false, acoesRef }: Props) {
   const [setoresExtras, setSetoresExtras] = useState<string[]>([]);
   useEffect(() => {
     void fetch("/api/setores")
@@ -911,6 +918,7 @@ Tem certeza que deseja excluir mesmo assim?
 
   const [excluindo, setExcluindo] = useState(false);
   const [erroExcluir, setErroExcluir] = useState<string | null>(null);
+  useImperativeHandle(acoesRef, () => ({ desligar: () => setDesligando(true), excluir: () => void handleExcluir() }));
 
   const [temDependente, setTemDependente] = useState(false);
   const [dependentesForm, setDependentesForm] = useState<DependenteForm[]>([]);
@@ -2754,7 +2762,7 @@ Tem certeza que deseja excluir mesmo assim?
         </button>
       </div>
 
-      {editando && !desligado && (
+      {editando && !desligado && !modoPerfil && (
         <div className="mt-0.5 flex flex-wrap items-center gap-3">
           <button
             type="button"

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Colaborador } from "@/lib/db/colaboradores";
 import { formatarDataBr } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { ColaboradorForm, DocumentosColaboradorPanel } from "./ColaboradorForm";
+import { ColaboradorForm, DocumentosColaboradorPanel, type AcoesColaboradorForm } from "./ColaboradorForm";
 import { ColaboradorDetalheLeitura } from "./ColaboradorDetalheLeitura";
 import { FotoPerfil } from "./FotoPerfil";
 
@@ -53,6 +53,13 @@ export function ColaboradorPerfilModal({
   onSalvo: () => void;
 }) {
   const [aba, setAba] = useState<Aba>("dados");
+  const [menuAberto, setMenuAberto] = useState(false);
+  const acoesRef = useRef<AcoesColaboradorForm>(null);
+  function acionar(acao: "desligar" | "excluir") {
+    setMenuAberto(false);
+    setAba("dados");
+    acoesRef.current?.[acao]();
+  }
   const desligado = colaborador.status === "desligado";
   const lider = colaborador.gestorId
     ? (colaboradores.find((c) => c.id === colaborador.gestorId)?.nome ?? null)
@@ -81,6 +88,40 @@ export function ColaboradorPerfilModal({
               ✕
             </span>
           </button>
+          {!somenteLeitura && !desligado && (
+            <div className="absolute top-12 right-3 z-10">
+              <button
+                type="button"
+                onClick={() => setMenuAberto((v) => !v)}
+                title="Mais ações"
+                aria-label="Mais ações"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-lg leading-none font-bold text-brand-white transition-colors hover:bg-white/20"
+              >
+                ⋮
+              </button>
+              {menuAberto && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setMenuAberto(false)} />
+                  <div className="absolute top-full right-0 z-20 mt-1 w-48 rounded-md border border-hairline bg-background py-1 text-[12px] shadow-drawer">
+                    <button
+                      type="button"
+                      onClick={() => acionar("desligar")}
+                      className="block w-full px-3 py-1.5 text-left font-medium text-status-danger hover:bg-surface-page"
+                    >
+                      Desligar colaborador
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => acionar("excluir")}
+                      className="block w-full px-3 py-1.5 text-left font-medium text-status-danger hover:bg-surface-page"
+                    >
+                      Excluir colaborador
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           <div className="flex items-center gap-5">
             <FotoPerfil
               key={colaborador.id}
@@ -130,18 +171,20 @@ export function ColaboradorPerfilModal({
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          {aba === "dados" &&
-            (somenteLeitura ? (
-              <ColaboradorDetalheLeitura colaborador={colaborador} />
-            ) : (
+          {!somenteLeitura ? (
+            <div className={aba === "dados" ? undefined : "hidden"}>
               <ColaboradorForm
                 colaboradores={colaboradores}
                 colaboradorEditando={colaborador}
                 onCancelar={onFechar}
                 onSalvo={onSalvo}
                 modoPerfil
+                acoesRef={acoesRef}
               />
-            ))}
+            </div>
+          ) : (
+            aba === "dados" && <ColaboradorDetalheLeitura colaborador={colaborador} />
+          )}
           {aba === "documentos" && !somenteLeitura && (
             <DocumentosColaboradorPanel
               colaboradorId={colaborador.id}
