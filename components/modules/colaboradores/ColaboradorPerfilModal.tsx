@@ -89,6 +89,11 @@ export function ColaboradorPerfilModal({
             </span>
           </button>
           {!somenteLeitura && !desligado && (
+            <div className="absolute top-[5.25rem] right-4 z-10">
+              <LinkAutocadastro colaborador={colaborador} />
+            </div>
+          )}
+          {!somenteLeitura && !desligado && (
             <div className="absolute top-12 right-3 z-10">
               <button
                 type="button"
@@ -136,7 +141,6 @@ export function ColaboradorPerfilModal({
               </div>
               <div className="mt-0.5 flex items-center gap-2 text-[12px] text-brand-surface">
                 <span>{[colaborador.cargo, colaborador.departamento].filter(Boolean).join(" ") || "—"}</span>
-                {!somenteLeitura && !desligado && <LinkAutocadastro colaborador={colaborador} />}
               </div>
               <div className="mt-2.5 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-3">
                 <Info label="Líder direto">
