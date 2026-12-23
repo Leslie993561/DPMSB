@@ -201,6 +201,7 @@ const MIGRACOES: { tabela: string; coluna: string; definicao: string }[] = [
   { tabela: "colaboradores", coluna: "titulo_eleitor_zona", definicao: "TEXT" },
   { tabela: "colaboradores", coluna: "titulo_eleitor_secao", definicao: "TEXT" },
   { tabela: "colaboradores", coluna: "titulo_eleitor_emissao", definicao: "TEXT" },
+  { tabela: "colaboradores", coluna: "ctps_numero", definicao: "TEXT" },
   { tabela: "colaboradores", coluna: "ctps_serie", definicao: "TEXT" },
   { tabela: "colaboradores", coluna: "ctps_uf", definicao: "TEXT" },
   { tabela: "colaboradores", coluna: "ctps_emissao", definicao: "TEXT" },

@@ -56,6 +56,7 @@ export const ROTULO_CAMPO: Record<string, string> = {
   tituloEleitorZona: "Zona do título",
   tituloEleitorSecao: "Seção do título",
   tituloEleitorEmissao: "Emissão do título",
+  ctpsNumero: "Número da CTPS",
   ctpsSerie: "Série da CTPS",
   ctpsUf: "UF da CTPS",
   ctpsEmissao: "Emissão da CTPS",

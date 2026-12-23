@@ -766,6 +766,7 @@ export function ColaboradorForm({ colaboradores, colaboradorEditando, onSalvo, o
   const [tituloEleitorZona, setTituloEleitorZona] = useState(editando?.tituloEleitorZona ?? "");
   const [tituloEleitorSecao, setTituloEleitorSecao] = useState(editando?.tituloEleitorSecao ?? "");
   const [tituloEleitorEmissao, setTituloEleitorEmissao] = useState(editando?.tituloEleitorEmissao ?? "");
+  const [ctpsNumero, setCtpsNumero] = useState(editando?.ctpsNumero ?? "");
   const [ctpsSerie, setCtpsSerie] = useState(editando?.ctpsSerie ?? "");
   const [ctpsUf, setCtpsUf] = useState(editando?.ctpsUf ?? "");
   const [ctpsEmissao, setCtpsEmissao] = useState(editando?.ctpsEmissao ?? "");
@@ -1084,6 +1085,7 @@ Tem certeza que deseja excluir mesmo assim?
         tituloEleitorZona: tituloEleitorZona || null,
         tituloEleitorSecao: tituloEleitorSecao || null,
         tituloEleitorEmissao: tituloEleitorEmissao || null,
+        ctpsNumero: ctpsNumero || null,
         ctpsSerie: ctpsSerie || null,
         ctpsUf: ctpsUf || null,
         ctpsEmissao: ctpsEmissao || null,
@@ -1848,6 +1850,16 @@ Tem certeza que deseja excluir mesmo assim?
           />
         </label>
       </div>
+
+      <label className="flex flex-col gap-0 text-[10px] font-normal text-foreground-muted">
+        CTPS
+        <input
+          value={ctpsNumero}
+          onChange={(e) => setCtpsNumero(e.target.value)}
+          disabled={bloqueado}
+          className={INPUT_CLASS}
+        />
+      </label>
 
       <div className="grid grid-cols-3 gap-2">
         <label className="flex flex-col gap-0 text-[10px] font-normal text-foreground-muted">

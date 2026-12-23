@@ -96,6 +96,7 @@ export interface Colaborador {
   tituloEleitorZona: string | null;
   tituloEleitorSecao: string | null;
   tituloEleitorEmissao: string | null;
+  ctpsNumero: string | null;
   ctpsSerie: string | null;
   ctpsUf: string | null;
   ctpsEmissao: string | null;
@@ -200,6 +201,7 @@ export interface ColaboradorInput {
   tituloEleitorZona?: string | null;
   tituloEleitorSecao?: string | null;
   tituloEleitorEmissao?: string | null;
+  ctpsNumero?: string | null;
   ctpsSerie?: string | null;
   ctpsUf?: string | null;
   ctpsEmissao?: string | null;
@@ -300,6 +302,7 @@ interface LinhaColaborador {
   titulo_eleitor_zona: string | null;
   titulo_eleitor_secao: string | null;
   titulo_eleitor_emissao: string | null;
+  ctps_numero: string | null;
   ctps_serie: string | null;
   ctps_uf: string | null;
   ctps_emissao: string | null;
@@ -391,6 +394,7 @@ function paraColaborador(linha: LinhaColaborador): Colaborador {
     tituloEleitorZona: linha.titulo_eleitor_zona,
     tituloEleitorSecao: linha.titulo_eleitor_secao,
     tituloEleitorEmissao: linha.titulo_eleitor_emissao,
+    ctpsNumero: linha.ctps_numero,
     ctpsSerie: linha.ctps_serie,
     ctpsUf: linha.ctps_uf,
     ctpsEmissao: linha.ctps_emissao,
@@ -459,6 +463,7 @@ export function paraColaboradorProfissional(c: Colaborador): Colaborador {
     tituloEleitorZona: null,
     tituloEleitorSecao: null,
     tituloEleitorEmissao: null,
+    ctpsNumero: null,
     ctpsSerie: null,
     ctpsUf: null,
     ctpsEmissao: null,
@@ -547,12 +552,12 @@ export async function criarColaborador(input: ColaboradorInput): Promise<Colabor
           periculosidade_percentual, insalubridade_percentual, adicional_fixo, adicional_fixo_descricao, rateio_d365,
           rg, rg_emissao, cpf_emissao, pis_emissao,
           titulo_eleitor, titulo_eleitor_zona, titulo_eleitor_secao, titulo_eleitor_emissao,
-          ctps_serie, ctps_uf, ctps_emissao,
+          ctps_numero, ctps_serie, ctps_uf, ctps_emissao,
           cnh_categoria, cnh_numero, cnh_validade, cnh_emissao,
           reservista_serie, reservista_emissao,
           deficiente, deficiencia_tipo, nacionalidade_pai, nacionalidade_mae, escolaridade,
           tamanho_camisa, tamanho_calca, tamanho_sapato)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       input.nome,
       input.dataAdmissao,
@@ -609,6 +614,7 @@ export async function criarColaborador(input: ColaboradorInput): Promise<Colabor
       input.tituloEleitorZona ?? null,
       input.tituloEleitorSecao ?? null,
       input.tituloEleitorEmissao ?? null,
+      input.ctpsNumero ?? null,
       input.ctpsSerie ?? null,
       input.ctpsUf ?? null,
       input.ctpsEmissao ?? null,
@@ -718,6 +724,7 @@ export async function atualizarColaborador(id: number, input: Partial<Colaborado
     tituloEleitorSecao: input.tituloEleitorSecao !== undefined ? input.tituloEleitorSecao : atual.tituloEleitorSecao,
     tituloEleitorEmissao:
       input.tituloEleitorEmissao !== undefined ? input.tituloEleitorEmissao : atual.tituloEleitorEmissao,
+    ctpsNumero: input.ctpsNumero !== undefined ? input.ctpsNumero : atual.ctpsNumero,
     ctpsSerie: input.ctpsSerie !== undefined ? input.ctpsSerie : atual.ctpsSerie,
     ctpsUf: input.ctpsUf !== undefined ? input.ctpsUf : atual.ctpsUf,
     ctpsEmissao: input.ctpsEmissao !== undefined ? input.ctpsEmissao : atual.ctpsEmissao,
@@ -770,7 +777,7 @@ export async function atualizarColaborador(id: number, input: Partial<Colaborado
            conjuge_nome = ?, conjuge_cpf = ?, conjuge_nascimento = ?, conjuge_sexo = ?,
            rg = ?, rg_emissao = ?, cpf_emissao = ?, pis_emissao = ?,
            titulo_eleitor = ?, titulo_eleitor_zona = ?, titulo_eleitor_secao = ?, titulo_eleitor_emissao = ?,
-           ctps_serie = ?, ctps_uf = ?, ctps_emissao = ?,
+           ctps_numero = ?, ctps_serie = ?, ctps_uf = ?, ctps_emissao = ?,
            cnh_categoria = ?, cnh_numero = ?, cnh_validade = ?, cnh_emissao = ?, reservista_serie = ?, reservista_emissao = ?,
            deficiente = ?, deficiencia_tipo = ?, nacionalidade_pai = ?, nacionalidade_mae = ?, escolaridade = ?,
            tamanho_camisa = ?, tamanho_calca = ?, tamanho_sapato = ?,
@@ -834,6 +841,7 @@ export async function atualizarColaborador(id: number, input: Partial<Colaborado
       mesclado.tituloEleitorZona ?? null,
       mesclado.tituloEleitorSecao ?? null,
       mesclado.tituloEleitorEmissao ?? null,
+      mesclado.ctpsNumero ?? null,
       mesclado.ctpsSerie ?? null,
       mesclado.ctpsUf ?? null,
       mesclado.ctpsEmissao ?? null,

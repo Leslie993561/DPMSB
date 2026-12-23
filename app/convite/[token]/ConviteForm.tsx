@@ -99,6 +99,7 @@ interface DadosPessoais {
   tituloEleitorZona: string | null;
   tituloEleitorSecao: string | null;
   tituloEleitorEmissao: string | null;
+  ctpsNumero: string | null;
   ctpsSerie: string | null;
   ctpsUf: string | null;
   ctpsEmissao: string | null;
@@ -244,6 +245,7 @@ export function ConviteForm({ token }: { token: string }) {
   const [tituloEleitorZona, setTituloEleitorZona] = useState("");
   const [tituloEleitorSecao, setTituloEleitorSecao] = useState("");
   const [tituloEleitorEmissao, setTituloEleitorEmissao] = useState("");
+  const [ctpsNumero, setCtpsNumero] = useState("");
   const [ctpsSerie, setCtpsSerie] = useState("");
   const [ctpsUf, setCtpsUf] = useState("");
   const [ctpsEmissao, setCtpsEmissao] = useState("");
@@ -341,6 +343,7 @@ export function ConviteForm({ token }: { token: string }) {
         setTituloEleitorZona(d.tituloEleitorZona ?? "");
         setTituloEleitorSecao(d.tituloEleitorSecao ?? "");
         setTituloEleitorEmissao(d.tituloEleitorEmissao ?? "");
+        setCtpsNumero(d.ctpsNumero ?? "");
         setCtpsSerie(d.ctpsSerie ?? "");
         setCtpsUf(d.ctpsUf ?? "");
         setCtpsEmissao(d.ctpsEmissao ?? "");
@@ -418,6 +421,7 @@ export function ConviteForm({ token }: { token: string }) {
         tituloEleitorZona: tituloEleitorZona || null,
         tituloEleitorSecao: tituloEleitorSecao || null,
         tituloEleitorEmissao: tituloEleitorEmissao || null,
+        ctpsNumero: contratacao === "PJ" ? null : ctpsNumero || null,
         ctpsSerie: contratacao === "PJ" ? null : ctpsSerie || null,
         ctpsUf: contratacao === "PJ" ? null : ctpsUf || null,
         ctpsEmissao: contratacao === "PJ" ? null : ctpsEmissao || null,
@@ -696,6 +700,7 @@ export function ConviteForm({ token }: { token: string }) {
       <div className="grid grid-cols-2 gap-2.5">
         <Campo label="Emissão do título" value={tituloEleitorEmissao} onChange={setTituloEleitorEmissao} tipo="date" />
       </div>
+      {contratacao === "CLT" && <Campo label="CTPS" value={ctpsNumero} onChange={setCtpsNumero} />}
       {contratacao === "CLT" && (
         <div className="grid grid-cols-3 gap-2.5">
           <Campo label="CTPS · série" value={ctpsSerie} onChange={setCtpsSerie} />

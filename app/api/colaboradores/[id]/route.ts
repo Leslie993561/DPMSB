@@ -88,6 +88,7 @@ const schema = z.object({
   tituloEleitorZona: z.string().nullable().optional(),
   tituloEleitorSecao: z.string().nullable().optional(),
   tituloEleitorEmissao: z.iso.date().nullable().optional(),
+  ctpsNumero: z.string().nullable().optional(),
   ctpsSerie: z.string().nullable().optional(),
   ctpsUf: z.string().nullable().optional(),
   ctpsEmissao: z.iso.date().nullable().optional(),
