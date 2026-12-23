@@ -631,6 +631,7 @@ export function ConviteForm({ token }: { token: string }) {
           </label>
         )}
         <Campo label="CPF" value={cpf} onChange={setCpf} />
+        <Campo label="CPF · emissão" value={cpfEmissao} onChange={setCpfEmissao} tipo="date" />
         <Campo label="Data de nascimento" value={dataNascimento} onChange={setDataNascimento} tipo="date" />
         <label className="flex flex-col gap-1">
           <span className="text-[10.5px] font-medium text-foreground-muted">Sexo</span>
@@ -680,7 +681,6 @@ export function ConviteForm({ token }: { token: string }) {
       <div className="grid grid-cols-2 gap-2.5">
         <Campo label="RG" value={rg} onChange={setRg} />
         <Campo label="RG · emissão" value={rgEmissao} onChange={setRgEmissao} tipo="date" />
-        <Campo label="CPF · emissão" value={cpfEmissao} onChange={setCpfEmissao} tipo="date" />
       </div>
       {contratacao === "CLT" && (
         <div className="grid grid-cols-2 gap-2.5">
