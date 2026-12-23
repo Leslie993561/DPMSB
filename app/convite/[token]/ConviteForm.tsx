@@ -579,6 +579,7 @@ export function ConviteForm({ token }: { token: string }) {
         estrangeiroInicial={estrangeiroInicial}
         contratacao={contratacao}
         comCarta={comCarta}
+        novoColaborador={novo}
         onFinalizado={() => setEstadoTela("enviado")}
       />
     );
