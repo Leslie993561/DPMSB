@@ -17,6 +17,16 @@ export function tokenParaEmail(convite: ConviteCadastro): string {
   return criarTokenLiberacao("link", convite.id, agora() + VALIDADE_LINK_EMAIL_SEGUNDOS, segredo());
 }
 
+/**
+ * Código embutido no e-mail que o próprio RH dispara pelo perfil: como só a pessoa
+ * recebe a mensagem, o clique já libera o acesso (sem pedir o e-mail de novo).
+ * Vale até o convite expirar.
+ */
+export function tokenParaEnvioDoRH(convite: ConviteCadastro): string {
+  const exp = Math.floor(new Date(convite.expiraEm).getTime() / 1000);
+  return criarTokenLiberacao("link", convite.id, exp, segredo());
+}
+
 export function linkDoEmailValido(convite: ConviteCadastro, token: string): boolean {
   return tokenLiberacaoValido("link", convite.id, token, segredo());
 }
