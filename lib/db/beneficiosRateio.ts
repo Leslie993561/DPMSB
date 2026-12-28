@@ -174,14 +174,14 @@ export async function gerarRateio(competencia: string): Promise<{ linhas: LinhaR
       // o desconto que quiser, e o portal não abate de novo por cima.
       diasUteisDeFerias:
         override?.valeTransporte !== null && override?.valeTransporte !== undefined ? 0 : diasDeFerias,
-      feriasNoMes: janelas.filter((j) => diasUteisDeFeriasNoMes(competencia, [j]) > 0),
+      feriasNoMes: janelas.filter((j) => diasUteisDeFeriasNoMes(competencia, [j], semExpediente) > 0),
       // Só as janelas que tocam ESTE mês entram na conta: contar as outras
       // férias da pessoa fazia a Elen, cujo gozo cabe todo em agosto, dizer que
       // tinha 21 dias úteis fora da competência.
       feriasFora: Math.max(
         0,
         diasUteisDeTodoOGozo(
-          janelas.filter((j) => diasUteisDeFeriasNoMes(competencia, [j]) > 0),
+          janelas.filter((j) => diasUteisDeFeriasNoMes(competencia, [j], semExpediente) > 0),
           semExpediente,
         ) - diasDeFerias,
       ),
