@@ -20,18 +20,20 @@ interface LinhaDiasUteis {
 
 /**
  * Dias úteis efetivos do mês: usa o último valor definido em `mes` ou em
- * qualquer mês anterior (o ajuste "vale a partir deste mês em diante", não só
- * para o mês em que foi lançado); sem nenhum ajuste anterior, cai no cálculo
- * padrão do calendário daquele mês específico.
+ * qualquer mês anterior DO MESMO ANO (o ajuste "vale a partir deste mês em
+ * diante", não só para o mês em que foi lançado); sem nenhum ajuste no ano,
+ * cai no cálculo padrão do calendário daquele mês. O ajuste não atravessa a
+ * virada do ano: um 23 lançado em 2026 fazia janeiro/2027 (21 dias de segunda
+ * a sexta) pagar VT sobre 23 dias.
  */
 export async function obterDiasUteis(ano: number, mes: number): Promise<number> {
   const db = await getDb();
   const resultado = await db.execute({
     sql: `SELECT dias_uteis FROM beneficios_dias_uteis
-       WHERE ano < ? OR (ano = ? AND mes <= ?)
-       ORDER BY ano DESC, mes DESC
+       WHERE ano = ? AND mes <= ?
+       ORDER BY mes DESC
        LIMIT 1`,
-    args: [ano, ano, mes],
+    args: [ano, mes],
   });
   const linha = resultado.rows[0] as unknown as { dias_uteis: number } | undefined;
   return linha?.dias_uteis ?? diasUteisPadrao(ano, mes);
