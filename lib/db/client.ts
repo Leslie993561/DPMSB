@@ -214,6 +214,7 @@ const MIGRACOES: { tabela: string; coluna: string; definicao: string }[] = [
   { tabela: "colaboradores", coluna: "tamanho_camisa", definicao: "TEXT" },
   { tabela: "colaboradores", coluna: "tamanho_calca", definicao: "TEXT" },
   { tabela: "colaboradores", coluna: "tamanho_sapato", definicao: "TEXT" },
+  { tabela: "colaboradores", coluna: "possui_veiculo_proprio", definicao: "TEXT" },
   // Deficiência (Sim/Não + tipo) e nacionalidade dos pais — mesmo bloco "Dados
   // pessoais". Escolaridade fica com o mesmo grupo por ser um dado cadastral
   // simples, sem tabela própria.

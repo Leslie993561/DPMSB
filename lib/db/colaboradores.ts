@@ -104,6 +104,7 @@ export interface Colaborador {
   cnhNumero: string | null;
   cnhValidade: string | null;
   cnhEmissao: string | null;
+  possuiVeiculoProprio: DeficienteStatus | null;
   reservistaSerie: string | null;
   reservistaEmissao: string | null;
   // Deficiência e nacionalidade dos pais
@@ -209,6 +210,7 @@ export interface ColaboradorInput {
   cnhNumero?: string | null;
   cnhValidade?: string | null;
   cnhEmissao?: string | null;
+  possuiVeiculoProprio?: DeficienteStatus | null;
   reservistaSerie?: string | null;
   reservistaEmissao?: string | null;
   deficiente?: DeficienteStatus | null;
@@ -320,6 +322,7 @@ interface LinhaColaborador {
   tamanho_camisa: string | null;
   tamanho_calca: string | null;
   tamanho_sapato: string | null;
+  possui_veiculo_proprio: string | null;
 }
 
 function paraColaborador(linha: LinhaColaborador): Colaborador {
@@ -412,6 +415,7 @@ function paraColaborador(linha: LinhaColaborador): Colaborador {
     tamanhoCamisa: linha.tamanho_camisa,
     tamanhoCalca: linha.tamanho_calca,
     tamanhoSapato: linha.tamanho_sapato,
+    possuiVeiculoProprio: linha.possui_veiculo_proprio as DeficienteStatus | null,
     periculosidadePercentual: linha.periculosidade_percentual,
     insalubridadePercentual: linha.insalubridade_percentual,
     adicionalFixo: linha.adicional_fixo,
@@ -481,6 +485,7 @@ export function paraColaboradorProfissional(c: Colaborador): Colaborador {
     tamanhoCamisa: null,
     tamanhoCalca: null,
     tamanhoSapato: null,
+    possuiVeiculoProprio: null,
     dependentes: 0,
     salarioBase: 0,
     alimentacaoValor: null,
@@ -556,8 +561,8 @@ export async function criarColaborador(input: ColaboradorInput): Promise<Colabor
           cnh_categoria, cnh_numero, cnh_validade, cnh_emissao,
           reservista_serie, reservista_emissao,
           deficiente, deficiencia_tipo, nacionalidade_pai, nacionalidade_mae, escolaridade,
-          tamanho_camisa, tamanho_calca, tamanho_sapato)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          tamanho_camisa, tamanho_calca, tamanho_sapato, possui_veiculo_proprio)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       input.nome,
       input.dataAdmissao,
@@ -632,6 +637,7 @@ export async function criarColaborador(input: ColaboradorInput): Promise<Colabor
       input.tamanhoCamisa ?? null,
       input.tamanhoCalca ?? null,
       input.tamanhoSapato ?? null,
+      input.possuiVeiculoProprio ?? null,
     ],
   });
   const novoId = Number(info.lastInsertRowid);
@@ -742,6 +748,8 @@ export async function atualizarColaborador(id: number, input: Partial<Colaborado
     tamanhoCamisa: input.tamanhoCamisa !== undefined ? input.tamanhoCamisa : atual.tamanhoCamisa,
     tamanhoCalca: input.tamanhoCalca !== undefined ? input.tamanhoCalca : atual.tamanhoCalca,
     tamanhoSapato: input.tamanhoSapato !== undefined ? input.tamanhoSapato : atual.tamanhoSapato,
+    possuiVeiculoProprio:
+      input.possuiVeiculoProprio !== undefined ? input.possuiVeiculoProprio : atual.possuiVeiculoProprio,
     periculosidadePercentual:
       input.periculosidadePercentual !== undefined ? input.periculosidadePercentual : atual.periculosidadePercentual,
     insalubridadePercentual:
@@ -780,7 +788,7 @@ export async function atualizarColaborador(id: number, input: Partial<Colaborado
            ctps_numero = ?, ctps_serie = ?, ctps_uf = ?, ctps_emissao = ?,
            cnh_categoria = ?, cnh_numero = ?, cnh_validade = ?, cnh_emissao = ?, reservista_serie = ?, reservista_emissao = ?,
            deficiente = ?, deficiencia_tipo = ?, nacionalidade_pai = ?, nacionalidade_mae = ?, escolaridade = ?,
-           tamanho_camisa = ?, tamanho_calca = ?, tamanho_sapato = ?,
+           tamanho_camisa = ?, tamanho_calca = ?, tamanho_sapato = ?, possui_veiculo_proprio = ?,
            periculosidade_percentual = ?, insalubridade_percentual = ?, adicional_fixo = ?,
            adicional_fixo_descricao = ?, data_fim_contrato = ?
        WHERE id = ?`,
@@ -859,6 +867,7 @@ export async function atualizarColaborador(id: number, input: Partial<Colaborado
       mesclado.tamanhoCamisa ?? null,
       mesclado.tamanhoCalca ?? null,
       mesclado.tamanhoSapato ?? null,
+      mesclado.possuiVeiculoProprio ?? null,
       mesclado.periculosidadePercentual ?? null,
       mesclado.insalubridadePercentual ?? null,
       mesclado.adicionalFixo ?? null,

@@ -96,6 +96,7 @@ const schema = z.object({
   cnhNumero: z.string().nullable().optional(),
   cnhValidade: z.iso.date().nullable().optional(),
   cnhEmissao: z.iso.date().nullable().optional(),
+  possuiVeiculoProprio: z.enum(["sim", "nao"]).nullable().optional(),
   reservistaSerie: z.string().nullable().optional(),
   reservistaEmissao: z.iso.date().nullable().optional(),
   deficiente: z.enum(["sim", "nao"]).nullable().optional(),

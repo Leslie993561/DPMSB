@@ -774,6 +774,7 @@ export function ColaboradorForm({ colaboradores, colaboradorEditando, onSalvo, o
   const [cnhNumero, setCnhNumero] = useState(editando?.cnhNumero ?? "");
   const [cnhValidade, setCnhValidade] = useState(editando?.cnhValidade ?? "");
   const [cnhEmissao, setCnhEmissao] = useState(editando?.cnhEmissao ?? "");
+  const [possuiVeiculoProprio, setPossuiVeiculoProprio] = useState<DeficienteStatus | "">(editando?.possuiVeiculoProprio ?? "");
   const [reservistaSerie, setReservistaSerie] = useState(editando?.reservistaSerie ?? "");
   const [reservistaEmissao, setReservistaEmissao] = useState(editando?.reservistaEmissao ?? "");
   const [tamanhoCamisa, setTamanhoCamisa] = useState(editando?.tamanhoCamisa ?? "");
@@ -1093,6 +1094,7 @@ Tem certeza que deseja excluir mesmo assim?
         cnhNumero: cnhNumero || null,
         cnhValidade: cnhValidade || null,
         cnhEmissao: cnhEmissao || null,
+        possuiVeiculoProprio: possuiVeiculoProprio || null,
         reservistaSerie: reservistaSerie || null,
         reservistaEmissao: reservistaEmissao || null,
         tamanhoCamisa: tamanhoCamisa || null,
@@ -1915,6 +1917,9 @@ Tem certeza que deseja excluir mesmo assim?
             className={INPUT_CLASS}
           />
         </label>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
         <label className="flex flex-col gap-0 text-[10px] font-normal text-foreground-muted">
           CNH · validade
           <input
@@ -1934,6 +1939,19 @@ Tem certeza que deseja excluir mesmo assim?
             disabled={bloqueado}
             className={INPUT_CLASS}
           />
+        </label>
+        <label className="flex flex-col gap-0 text-[10px] font-normal text-foreground-muted">
+          Possui veículo próprio
+          <select
+            value={possuiVeiculoProprio}
+            onChange={(e) => setPossuiVeiculoProprio(e.target.value as DeficienteStatus | "")}
+            disabled={bloqueado}
+            className={INPUT_CLASS}
+          >
+            <option value="">—</option>
+            <option value="nao">Não</option>
+            <option value="sim">Sim</option>
+          </select>
         </label>
       </div>
 

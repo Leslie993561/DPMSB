@@ -107,6 +107,7 @@ interface DadosPessoais {
   cnhNumero: string | null;
   cnhValidade: string | null;
   cnhEmissao: string | null;
+  possuiVeiculoProprio: "sim" | "nao" | null;
   reservistaSerie: string | null;
   reservistaEmissao: string | null;
   deficiente: "sim" | "nao" | null;
@@ -253,6 +254,7 @@ export function ConviteForm({ token }: { token: string }) {
   const [cnhNumero, setCnhNumero] = useState("");
   const [cnhValidade, setCnhValidade] = useState("");
   const [cnhEmissao, setCnhEmissao] = useState("");
+  const [possuiVeiculoProprio, setPossuiVeiculoProprio] = useState<"sim" | "nao" | "">("");
   const [reservistaSerie, setReservistaSerie] = useState("");
   const [reservistaEmissao, setReservistaEmissao] = useState("");
   const [deficiente, setDeficiente] = useState<"sim" | "nao" | "">("");
@@ -351,6 +353,7 @@ export function ConviteForm({ token }: { token: string }) {
         setCnhNumero(d.cnhNumero ?? "");
         setCnhValidade(d.cnhValidade ?? "");
         setCnhEmissao(d.cnhEmissao ?? "");
+        setPossuiVeiculoProprio(d.possuiVeiculoProprio ?? "");
         setReservistaSerie(d.reservistaSerie ?? "");
         setReservistaEmissao(d.reservistaEmissao ?? "");
         setDeficiente(d.deficiente ?? "");
@@ -429,6 +432,7 @@ export function ConviteForm({ token }: { token: string }) {
         cnhNumero: cnhNumero || null,
         cnhValidade: cnhValidade || null,
         cnhEmissao: cnhEmissao || null,
+        possuiVeiculoProprio: possuiVeiculoProprio || null,
         reservistaSerie: reservistaSerie || null,
         reservistaEmissao: reservistaEmissao || null,
         deficiente: deficiente || null,
@@ -712,8 +716,22 @@ export function ConviteForm({ token }: { token: string }) {
       <div className="grid grid-cols-2 gap-2.5">
         <Campo label="CNH · número" value={cnhNumero} onChange={setCnhNumero} />
         <Campo label="CNH · categoria" value={cnhCategoria} onChange={(v) => setCnhCategoria(v.toUpperCase())} />
+      </div>
+      <div className="grid grid-cols-3 gap-2.5">
         <Campo label="CNH · validade" value={cnhValidade} onChange={setCnhValidade} tipo="date" />
         <Campo label="CNH · emissão" value={cnhEmissao} onChange={setCnhEmissao} tipo="date" />
+        <label className="flex flex-col gap-1">
+          <span className="text-[10.5px] font-medium text-foreground-muted">Possui veículo próprio</span>
+          <select
+            value={possuiVeiculoProprio}
+            onChange={(e) => setPossuiVeiculoProprio(e.target.value as "sim" | "nao" | "")}
+            className={INPUT_CLASS}
+          >
+            <option value="">—</option>
+            <option value="nao">Não</option>
+            <option value="sim">Sim</option>
+          </select>
+        </label>
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         <Campo label="Reservista · série" value={reservistaSerie} onChange={setReservistaSerie} />
