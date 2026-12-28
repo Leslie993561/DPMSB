@@ -386,6 +386,20 @@ export function RateioTab() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
+          <select
+            value={ano}
+            onChange={(e) => setCompetencia(`${e.target.value}-${competencia.slice(5, 7)}`)}
+            aria-label="Ano"
+            className="rounded-md border border-hairline bg-background px-2 py-1.5 text-[12.5px] font-semibold text-foreground dark:border-brand-neutral/30"
+          >
+            {Array.from(new Set([2025, 2026, 2027, Number(ano)]))
+              .sort()
+              .map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+          </select>
           {MESES_ABREV.map((m, i) => {
             const mesNum = i + 1;
             const ativo = Number(competencia.slice(5, 7)) === mesNum;
