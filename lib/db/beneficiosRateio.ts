@@ -132,10 +132,9 @@ export async function gerarRateio(competencia: string): Promise<{ linhas: LinhaR
     // Transporte e mobilidade pagam deslocamento: em dia de férias não há
     // deslocamento. Alimentação fica fora — o DP paga o mês cheio.
     const janelas = feriasPorColaborador.get(c.id) ?? [];
-    // Feriado dentro das férias não abate duas vezes: já saiu da base do transporte
-    // (exceto mobilidade de valor fixo mensal, cuja base não tira feriado).
-    const vmFixoMensal = c.tipoTransporte === "vm_fixo" && !((c.valorTransporteDia ?? 0) > 0);
-    const diasDeFerias = diasUteisDeFeriasNoMes(competencia, janelas, vmFixoMensal ? [] : semExpediente);
+    // Feriado dentro das férias não é dia útil de férias: não conta, nem para a
+    // mobilidade de valor fixo mensal (01/01 em férias de dez–jan não abate).
+    const diasDeFerias = diasUteisDeFeriasNoMes(competencia, janelas, semExpediente);
     const transporteDoPeriodo = trabalho.razao < 1 ? arredondar(transporte.bruto * trabalho.razao) : transporte.bruto;
     const transporteComFerias =
       diasDeFerias > 0
@@ -179,7 +178,7 @@ export async function gerarRateio(competencia: string): Promise<{ linhas: LinhaR
         0,
         diasUteisDeTodoOGozo(
           janelas.filter((j) => diasUteisDeFeriasNoMes(competencia, [j]) > 0),
-          vmFixoMensal ? [] : semExpediente,
+          semExpediente,
         ) - diasDeFerias,
       ),
       // Desligado no mês: R$ 38,21 por dia útil trabalhado (corte no TRCT); admitido no mês: proporcional.
