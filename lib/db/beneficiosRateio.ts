@@ -78,7 +78,11 @@ export async function gerarRateio(competencia: string): Promise<{ linhas: LinhaR
   // Calendário do Portal ENDO (só se caem em dia útil) — só abatem o Vale-Transporte
   // (tipoTransporte diferente de vm_fixo); Mobilidade e Alimentação seguem os
   // dias úteis normais, por pedido do DP.
-  const semExpediente = await listarDiasSemExpediente(ano);
+  // Férias atravessam a virada do ano (dez–jan): sem os feriados do ano vizinho,
+  // o 25/12 contaria como dia útil ao olhar a competência de janeiro.
+  const semExpediente = [
+    ...new Set((await Promise.all([ano - 1, ano, ano + 1].map((a) => listarDiasSemExpediente(a)))).flat()),
+  ].sort();
   const diasFeriadosEmpresa = diasUteisFeriadosNoMes(competencia, semExpediente);
 
   // Janelas de gozo vindas da Programação/Controle de Férias — a mesma fonte
